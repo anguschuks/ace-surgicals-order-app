@@ -1,5 +1,11 @@
 <title>ACE Surgicals Order Desk</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Browse 500+ medical, surgical and laboratory items with unit prices from ACE Surgicals Ltd (Kano) and send your order straight on WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ACE Surgicals – Medical Items Price List &amp; Order Desk">
+<meta property="og:description" content="Browse 500+ medical, surgical and laboratory items with unit prices and send your order straight to ACE Surgicals on WhatsApp.">
+<meta property="og:image" content="https://anguschuks.github.io/ace-surgicals-order-app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071266'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%230398F5' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -62,6 +68,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .pic{position:relative;aspect-ratio:4/3;max-width:100%;background:var(--tile);color:var(--tile-ink);display:grid;place-items:center}
 .pic svg{font-size:68px;stroke-width:1.3}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.pic.hasimg{cursor:zoom-in}
 .pic.hasimg>svg{display:none}
 .sn{position:absolute;left:10px;top:10px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--sky-ink);background:var(--surface);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
 .cat{position:absolute;right:10px;bottom:10px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted)}
@@ -85,8 +92,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .chat svg{font-size:26px;stroke:none;fill:currentColor}
 @media (max-width:600px){.chat span{display:none}.chat{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}}
 .float{position:fixed;left:0;right:0;bottom:0;z-index:15;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-top:12px;pointer-events:none}
-.float .wrap{display:flex;justify-content:flex-end;padding-left:64px}
-.float button{pointer-events:auto;display:flex;align-items:center;gap:14px;border:0;border-radius:14px;background:var(--navy);color:var(--surface);padding:12px 16px;box-shadow:var(--shadow);cursor:pointer;font-weight:600;max-width:100%}
+.float .wrap{display:flex;justify-content:flex-end;padding-left:76px}
+.float button{pointer-events:auto;display:flex;align-items:center;gap:12px;border:0;border-radius:14px;background:var(--navy);color:var(--surface);padding:12px 14px;box-shadow:var(--shadow);cursor:pointer;font-weight:600;max-width:100%}
 .float button span.t{font-family:var(--f-display);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
 
 /* Drawer */
@@ -100,8 +107,9 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .x{border:0;background:var(--field);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:20px;display:grid;place-items:center}
 .db{flex:1;overflow-y:auto;padding:6px 18px 18px}
 .line{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px dashed var(--line)}
-.line .mini{width:44px;height:44px;border-radius:10px;background:var(--tile);color:var(--tile-ink);display:grid;place-items:center;font-size:24px}
-.line .mini img{width:100%;height:100%;object-fit:contain;background:#fff;border-radius:10px}
+.line .mini{position:relative;width:44px;height:44px;border-radius:10px;background:var(--tile);color:var(--tile-ink);display:grid;place-items:center;font-size:24px;overflow:hidden}
+.line .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:10px}
+.line .mini.hasimg>svg{display:none}
 .line .ln{min-width:0}
 .line .ln b{display:block;font-size:14px;line-height:1.25}
 .line .ln span{font-size:12.5px;color:var(--muted)}
@@ -133,6 +141,10 @@ legend{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight
 .alt b{color:var(--fg);user-select:all;font-variant-numeric:tabular-nums}
 .ghost{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 10px;cursor:pointer;font-size:12.5px;font-weight:600}
 .err{color:var(--danger);font-size:13px;min-height:1em;margin:0}
+.warn{color:#9A5B00;background:#FFF7E6;border:1px solid #F2D29B;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:0}
+.imgview{width:100%;max-height:60vh;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;display:block}
+.imgmeta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.imgmeta b{font-family:var(--f-display);font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}
 .dempty{text-align:center;padding:40px 10px;color:var(--muted)}
 .dempty svg{font-size:48px;color:var(--sky)}
 
@@ -276,17 +288,17 @@ footer a{color:#fff}
   <div class="wrap">
     <div><h3>Ace Surgicals Ltd</h3><p>Medical, surgical, laboratory and hospital equipment.</p><p>RC 7117725</p></div>
     <div><h3>Visit</h3><p>15/16 Post Office Rd, Fagge, Kano, Nigeria</p></div>
-    <div><h3>Contact</h3><p>Phone &amp; WhatsApp: <b>+234 907 760 0522</b></p><p><a href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener">Chat with us on WhatsApp</a></p><p>acesurgicalsltd@gmail.com</p><p><a href="https://acesurgicalsltd.com" target="_blank" rel="noopener">acesurgicalsltd.com</a></p><p><button class="staff" id="openVerify" type="button">Staff: check an order</button></p></div>
+    <div><h3>Contact</h3><p>Phone &amp; WhatsApp: <b data-wa-phone>+234 907 760 0522</b></p><p><a data-wa-chat href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener">Chat with us on WhatsApp</a></p><p>acesurgicalsltd@gmail.com</p><p><a href="https://acesurgicalsltd.com" target="_blank" rel="noopener">acesurgicalsltd.com</a></p><p><button class="staff" id="openVerify" type="button">Staff: check an order</button></p></div>
   </div>
 </footer>
 
-<a class="chat" id="chat" href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener" aria-label="Chat with ACE Surgicals on WhatsApp"><svg class="i"><use href="#i-wa"/></svg><span>Chat with us</span></a>
+<a class="chat" id="chat" data-wa-chat href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener" aria-label="Chat with ACE Surgicals on WhatsApp"><svg class="i"><use href="#i-wa"/></svg><span>Chat with us</span></a>
 <div class="float" id="float" hidden><div class="gut"><div class="wrap">
   <button id="floatBtn"><svg class="i" style="font-size:20px"><use href="#i-cart"/></svg><span id="floatN">0 items</span><span class="t" id="floatT">₦0</span><span>Review order →</span></button>
 </div></div></div>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Your order" aria-hidden="true">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Your order" aria-hidden="true">
   <div class="dh"><h2>Your order</h2><button class="x" id="closeCart" aria-label="Close order">×</button></div>
   <div class="db" id="db">
     <div id="lines"></div>
@@ -309,16 +321,24 @@ footer a{color:#fff}
   </div>
   <div class="df" id="df">
     <p class="err" id="err" role="alert"></p>
+    <p class="warn" id="waWarn" hidden>This is a large order — WhatsApp may trim long text links. If the message looks cut off, tap <b>Copy order text</b> or <b>Send as a picture</b> instead.</p>
     <a class="wa" id="send" href="https://wa.me/2349077600522" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Send order on WhatsApp</a>
     <button class="wa2" id="sendPic" type="button"><svg class="i"><use href="#i-image"/></svg>Send as a picture (choose ACE Surgicals in WhatsApp)</button>
-    <div class="alt"><span>Didn't open? Message <b>+234 907 760 0522</b></span><button class="ghost" id="copy" type="button">Copy order text</button></div>
+    <div class="alt"><span>Didn't open? Message <b data-wa-phone>+234 907 760 0522</b></span><button class="ghost" id="copy" type="button">Copy order text</button></div>
   </div>
 </aside>
-<div class="modal" id="picModal" role="dialog" aria-labelledby="picH" hidden>
+<div class="modal" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgH" hidden>
+  <div class="dh"><h2 id="imgH">Product photo</h2><button class="x" id="imgClose" aria-label="Close">&times;</button></div>
+  <div class="mb">
+    <img class="imgview" id="imgFull" alt="">
+    <div class="imgmeta"><span class="fine" id="imgDesc" style="margin:0"></span><b id="imgPrice"></b></div>
+  </div>
+</div>
+<div class="modal" id="picModal" role="dialog" aria-modal="true" aria-labelledby="picH" hidden>
   <div class="dh"><h2 id="picH">Your order picture</h2><button class="x" id="picClose" aria-label="Close">&times;</button></div>
   <div class="mb">
     <img class="shot" id="picImg" alt="Order summary picture">
-    <p class="fine" id="picHelp">Tap <b>Share picture</b> and choose WhatsApp, then pick ACE Surgicals (+234 907 760 0522).</p>
+    <p class="fine" id="picHelp">Tap <b>Share picture</b> and choose WhatsApp, then pick ACE Surgicals (<span data-wa-phone>+234 907 760 0522</span>).</p>
     <div class="btnrow">
       <button class="wa" id="picShare" type="button"><svg class="i"><use href="#i-wa"/></svg>Share picture</button>
       <a class="ghostbtn" id="picSave" href="#" download="ACE-order.png">Save picture</a>
@@ -326,7 +346,7 @@ footer a{color:#fff}
     </div>
   </div>
 </div>
-<div class="modal" id="vModal" role="dialog" aria-labelledby="vH" hidden>
+<div class="modal" id="vModal" role="dialog" aria-modal="true" aria-labelledby="vH" hidden>
   <div class="dh"><h2 id="vH">Check an order</h2><button class="x" id="vClose" aria-label="Close">&times;</button></div>
   <div class="mb">
     <p class="fine">For ACE Surgicals staff. Paste the full WhatsApp order message, or just its order code. The order is rebuilt from the official price list, so any changed item, quantity or price is flagged.</p>
@@ -345,13 +365,19 @@ const SHEET_CSV_URL="";
 /* Folder (next to this file on your website) holding photos named in the sheet's Photo column. */
 const PHOTO_FOLDER="photos/";
 const WA_NUMBER="2349077600522";
+const WA_DISPLAY="+234 907 760 0522";
 /* Web address of this app, used for the "View official order" link in WhatsApp messages.
    Leave empty to use the address the app is opened from. */
 const APP_URL="";
 const LIST_DATE="29/10/2026";
 /* ============================================ */
 
-const CAT_ORDER=["Ward Equipment","General Medical Equipment","Maternity & Gynecology","Surgical & Theatre","Surgical Instrument","Radiology & Imaging","Laboratory & Diagnostics","Ophthalmology","Dental & ENT","Apparel & Linens","Consumables & Supplies","Physiotherapy","Models & Charts","Laboratory Glassware","Reagents and Chemicals"];
+document.querySelectorAll('[data-wa-phone]').forEach(el=>el.textContent=WA_DISPLAY);
+document.querySelectorAll('[data-wa-chat]').forEach(el=>el.href=`https://wa.me/${WA_NUMBER}?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry.`);
+document.getElementById('listDate').textContent=`updated ${LIST_DATE}`;
+document.getElementById('listDate2').textContent=`${LIST_DATE} price list`;
+
+const CAT_ORDER=__CATS__;
 const BUILT_IN=__DATA__.map(([id,c,n,d,p,ph])=>({id,c:CAT_ORDER[c],n,d,p,photo:ph||""}));
 let items=[],byId=new Map(),CATS=[],priceNote=`ACE Surgicals price list of ${LIST_DATE}`;
 
@@ -428,6 +454,7 @@ function parseCSV(t){const rows=[];let r=[],f='',q=false;
     else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}
     else f+=c}
   if(f||r.length){r.push(f);rows.push(r)}return rows}
+function parsePrice(t){const n=parseFloat(String(t||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?Math.round(n):0}
 function fromSheet(text){
   const rows=parseCSV(text);if(rows.length<2)return null;
   const h=rows[0].map(x=>x.trim().toLowerCase());
@@ -437,7 +464,7 @@ function fromSheet(text){
   const out=[];
   for(const r of rows.slice(1)){
     const g=k=>ci[k]>=0?(r[ci[k]]||'').trim():'';
-    const id=parseInt(g('no'),10),p=parseInt(g('p').replace(/[^\d]/g,''),10);
+    const id=parseInt(g('no'),10),p=parsePrice(g('p'));
     if(!id||!g('n')||!p)continue;
     if(/^(no|n|hide|hidden|false|0)$/i.test(g('sh')))continue;
     out.push({id,c:g('c')||'Other Items',n:g('n'),d:g('d'),p,photo:g('ph')});
@@ -454,7 +481,8 @@ const ico=(n)=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 /* State */
 let cart=new Map(); let q=''; let sort='sn';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-(store.get('ace-cart')||[]).forEach(([id,qty])=>{if(byId.has(id)&&qty>0)cart.set(id,qty)});
+const savedCart=store.get('ace-cart')||[];
+savedCart.forEach(([id,qty])=>{if(byId.has(id)&&qty>0)cart.set(id,qty)});
 const savedCust=store.get('ace-cust')||{};
 
 /* Category rail */
@@ -470,11 +498,11 @@ const grid=document.getElementById('grid');
 function ctrl(it){
   const qn=cart.get(it.id);
   return qn?`<div class="step"><button data-a="dec" data-id="${it.id}" aria-label="Fewer">−</button><input type="number" min="0" inputmode="numeric" value="${qn}" data-id="${it.id}" id="qty-${it.id}" aria-label="Quantity of ${esc(it.n)}"><button data-a="inc" data-id="${it.id}" aria-label="More">+</button></div>`
-           :`<button class="add" data-a="add" data-id="${it.id}">${ico('plus').replace('i-plus','i-cart')} Add</button>`;
+           :`<button class="add" data-a="add" data-id="${it.id}">${ico('cart')} Add</button>`;
 }
 function card(it){
-  const src=photoSrc(it.photo);const pic=src?`<img src="${esc(src)}" alt="${esc(it.n)}" loading="lazy" onerror="this.parentNode.classList.remove('hasimg');this.remove()">${ico(it.ic)}`:ico(it.ic);
-  return `<article class="card" data-id="${it.id}"><div class="pic${src?' hasimg':''}">${pic}<span class="sn">No. ${it.id}</span><span class="cat">${esc(it.c)}</span></div>
+  const src=photoSrc(it.photo);const pic=src?`<img src="${esc(src)}" alt="${esc(it.n)}" loading="lazy" onerror="this.parentNode.classList.remove('hasimg');this.parentNode.removeAttribute('data-zoom');this.remove()">${ico(it.ic)}`:ico(it.ic);
+  return `<article class="card" data-id="${it.id}"><div class="pic${src?' hasimg':''}"${src?` data-zoom="${it.id}" role="button" tabindex="0" aria-label="View larger photo of ${esc(it.n)}"`:''}>${pic}<span class="sn">No. ${it.id}</span><span class="cat">${esc(it.c)}</span></div>
   <div class="body"><h3 class="name">${esc(it.n)}</h3>${it.d?`<p class="desc">${esc(it.d)}</p>`:''}
   <div class="foot"><div class="price">${fmt(it.p)}<small>per unit</small></div><div class="ctl">${ctrl(it)}</div></div></div></article>`;
 }
@@ -490,7 +518,7 @@ function filtered(){
 function renderGrid(){
   const list=filtered();
   document.getElementById('count').textContent=`${list.length} item${list.length===1?'':'s'}${cat!=='All'?' in '+cat:''}${q?` matching “${q}”`:''}`;
-  grid.innerHTML=list.length?list.map(card).join(''):`<div class="empty"><b>No items match “${esc(q)}”</b>Try a shorter word, check the spelling, or choose All categories. Can't find it? Ask us on WhatsApp at +234 907 760 0522.</div>`;
+  grid.innerHTML=list.length?list.map(card).join(''):`<div class="empty"><b>No items match “${esc(q)}”</b>Try a shorter word, check the spelling, or choose All categories. Can't find it? Ask us on WhatsApp at ${esc(WA_DISPLAY)}.</div>`;
 }
 function refreshCard(id){
   const el=grid.querySelector(`.card[data-id="${id}"] .ctl`);if(el)el.innerHTML=ctrl(byId.get(id));
@@ -504,6 +532,7 @@ function setQty(id,n){
   refreshCard(id);renderCart();
 }
 document.addEventListener('click',e=>{
+  const z=e.target.closest('[data-zoom]');if(z){openImg(+z.dataset.zoom);return}
   const b=e.target.closest('[data-a]');if(!b)return;
   const id=+b.dataset.id,cur=cart.get(id)||0;
   if(b.dataset.a==='add'){setQty(id,1);toast(`Added ${byId.get(id).n}`)}
@@ -511,16 +540,21 @@ document.addEventListener('click',e=>{
   else if(b.dataset.a==='dec')setQty(id,cur-1);
   else if(b.dataset.a==='rm')setQty(id,0);
 });
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-zoom]')){e.preventDefault();openImg(+e.target.dataset.zoom)}
+});
 document.addEventListener('change',e=>{const t=e.target;if(t.matches('.step input'))setQty(+t.dataset.id,+t.value)});
 
 /* Drawer */
 const drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-function openCart(){drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');document.getElementById('closeCart').focus()}
-function closeCart(){drawer.classList.remove('on');scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true')}
+let lastFocus=null;
+function restoreFocus(){if(lastFocus&&typeof lastFocus.focus==='function'&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
+function openCart(){lastFocus=document.activeElement;drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');document.getElementById('closeCart').focus()}
+function closeCart(keepFocus){const wasOn=drawer.classList.contains('on');drawer.classList.remove('on');if(document.getElementById('vModal').hidden&&document.getElementById('picModal').hidden&&document.getElementById('imgModal').hidden)scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true');if(wasOn&&!keepFocus)restoreFocus()}
 document.getElementById('openCart').onclick=openCart;
 document.getElementById('floatBtn').onclick=openCart;
-document.getElementById('closeCart').onclick=closeCart;scrim.onclick=()=>{closeCart();closeModals()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeModals()}});
+document.getElementById('closeCart').onclick=()=>closeCart();scrim.onclick=()=>{closeModals(true);closeCart()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModals(true);closeCart()}});
 
 function totals(){let n=0,t=0;cart.forEach((qty,id)=>{n+=qty;t+=qty*byId.get(id).p});return{n,t,lines:cart.size}}
 function renderCart(){
@@ -532,7 +566,7 @@ function renderCart(){
   const L=document.getElementById('lines');
   document.getElementById('orderMeta').hidden=!lines;document.getElementById('df').hidden=!lines;
   if(!lines){L.innerHTML=`<div class="dempty">${ico('cart')}<p><b>Your order is empty.</b><br>Tap “Add” on any item to start.</p></div>`;return}
-  L.innerHTML=[...cart].map(([id,qty])=>{const it=byId.get(id);return `<div class="line"><div class="mini">${photoSrc(it.photo)?`<img src="${esc(photoSrc(it.photo))}" alt="" loading="lazy">`:ico(it.ic)}</div>
+  L.innerHTML=[...cart].map(([id,qty])=>{const it=byId.get(id);const src=photoSrc(it.photo);return `<div class="line"><div class="mini${src?' hasimg':''}">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('hasimg');this.remove()">${ico(it.ic)}`:ico(it.ic)}</div>
    <div class="ln"><b>${esc(it.n)}</b>${it.d?`<span>${esc(it.d)}</span>`:''}<span class="unit">No. ${id} · ${fmt(it.p)} each</span></div>
    <div class="lr"><span class="lt">${fmt(qty*it.p)}</span><div class="step"><button data-a="dec" data-id="${id}" aria-label="Fewer">−</button><input type="number" min="0" value="${qty}" data-id="${id}" id="cqty-${id}" aria-label="Quantity"><button data-a="inc" data-id="${id}" aria-label="More">+</button></div><button class="rm" data-a="rm" data-id="${id}">Remove</button></div></div>`}).join('');
   document.getElementById('tcount').textContent=`${lines} product${lines===1?'':'s'} · ${n} unit${n===1?'':'s'}`;
@@ -543,7 +577,6 @@ function renderCart(){
 /* Customer + message */
 const F=['cname','cphone','corg','caddr','cnote'];
 F.forEach(k=>{const el=document.getElementById(k);if(savedCust[k])el.value=savedCust[k];el.addEventListener('input',()=>{const o={};F.forEach(x=>o[x]=document.getElementById(x).value);store.set('ace-cust',o);document.getElementById('f-'+(k==='cname'?'name':k==='cphone'?'phone':'x'))?.classList.remove('bad');updateLink()})});
-const ref='ACE-'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(1000+Math.random()*9000));
 function message(){
   const v=k=>document.getElementById(k).value.trim();
   const d=new Date();const date=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
@@ -565,8 +598,10 @@ function valid(){
 }
 function updateLink(){
   const a=document.getElementById('send');
-  a.href=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message())}`;
+  const href=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message())}`;
+  a.href=href;
   a.setAttribute('aria-disabled',valid().length?'true':'false');
+  document.getElementById('waWarn').hidden=href.length<3500;
 }
 document.getElementById('send').addEventListener('click',e=>{
   const errs=valid();const err=document.getElementById('err');
@@ -580,7 +615,7 @@ document.getElementById('send').addEventListener('click',e=>{
 document.getElementById('copy').addEventListener('click',()=>{
   const txt=message();
   const fallback=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Order text copied')}catch(e){toast('Select and copy the text manually')}ta.remove()};
-  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>toast('Order copied. Paste it into WhatsApp to +234 907 760 0522'),fallback);else fallback();
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>toast(`Order copied. Paste it into WhatsApp to ${WA_DISPLAY}`),fallback);else fallback();
 });
 
 /* Search / sort */
@@ -637,11 +672,27 @@ function checkOrder(text){
       :`<div class="vstat ok">Valid order. This is exactly what the customer ordered in the app, at official prices. If the WhatsApp text differs, go by this.</div>`);
   out.innerHTML=`${status}<div style="overflow-x:auto"><table class="vtab"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td colspan="3">Official total</td><td class="r">${fmt(total)}</td></tr></tfoot></table></div><p class="fine" style="margin-top:8px">Prices are today's list. If prices changed after the customer ordered, a price difference here can be genuine.</p>`;
 }
-const vModal=document.getElementById('vModal');
-function openVerify(){vModal.hidden=false;scrim.classList.add('on');document.getElementById('vText').focus()}
-function closeModals(){vModal.hidden=true;document.getElementById('picModal').hidden=true;if(!drawer.classList.contains('on'))scrim.classList.remove('on');if(location.hash==='#verify'||location.hash.startsWith('#order-'))history.replaceState(null,'',location.pathname+location.search)}
+const vModal=document.getElementById('vModal'),imgModal=document.getElementById('imgModal');
+function openImg(id){
+  const it=byId.get(id);if(!it||!photoSrc(it.photo))return;
+  lastFocus=document.activeElement;
+  document.getElementById('imgH').textContent=`No. ${it.id} · ${it.n}`;
+  const im=document.getElementById('imgFull');im.src=photoSrc(it.photo);im.alt=it.n;
+  document.getElementById('imgDesc').textContent=it.d||it.c;
+  document.getElementById('imgPrice').textContent=fmt(it.p)+' / unit';
+  imgModal.hidden=false;scrim.classList.add('on');document.getElementById('imgClose').focus();
+}
+function openVerify(){lastFocus=document.activeElement;vModal.hidden=false;scrim.classList.add('on');document.getElementById('vText').focus()}
+function closeModals(skipFocus){
+  const hadOpen=!vModal.hidden||!document.getElementById('picModal').hidden||!imgModal.hidden;
+  vModal.hidden=true;document.getElementById('picModal').hidden=true;imgModal.hidden=true;
+  if(!drawer.classList.contains('on'))scrim.classList.remove('on');
+  if(location.hash==='#verify'||location.hash.startsWith('#order-'))history.replaceState(null,'',location.pathname+location.search);
+  if(hadOpen&&!skipFocus)restoreFocus();
+}
+document.getElementById('imgClose').onclick=()=>closeModals();
 document.getElementById('openVerify').onclick=openVerify;
-document.getElementById('vClose').onclick=closeModals;
+document.getElementById('vClose').onclick=()=>closeModals();
 document.getElementById('vGo').onclick=()=>checkOrder(document.getElementById('vText').value);
 function route(){if(location.hash==='#verify'){document.getElementById('vH').textContent='Check an order';openVerify();return}
   const code=codeFromHash(location.hash);if(code){openVerify();document.getElementById('vH').textContent='Official order';document.getElementById('vText').value=code;checkOrder(code)}}
@@ -653,35 +704,41 @@ const FONT='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
 async function orderImage(){
   const v=k=>document.getElementById(k).value.trim();
   const W=1080,P=60,c=document.createElement('canvas');let x=c.getContext('2d');
-  const wrap=(t,w,font)=>{x.font=font;const out=[];let cur='';for(const wd of t.split(/\s+/)){const tst=cur?cur+' '+wd:wd;if(x.measureText(tst).width>w&&cur){out.push(cur);cur=wd}else cur=tst}if(cur)out.push(cur);return out.length?out:['']};
-  const fN=`600 28px ${FONT}`,fD=`400 22px ${FONT}`;
-  const rows=[...cart].map(([id,q])=>{const it=byId.get(id);const nl=wrap(it.n,500,fN),dl=it.d?wrap(it.d,500,fD):[];return{it,q,nl,dl,h:nl.length*36+dl.length*29+30+24}});
-  const cust=[['Name',v('cname')],['Phone',v('cphone')],['Facility',v('corg')],['Deliver to',v('caddr')]].filter(r=>r[1]);
+  const wrap=(t,w,font)=>{x.font=font;const out=[];let cur='';for(const wd of String(t).split(/\s+/)){const tst=cur?cur+' '+wd:wd;if(x.measureText(tst).width>w&&cur){out.push(cur);cur=wd}else cur=tst}if(cur)out.push(cur);return out.length?out:['']};
+  const wrapCode=(t,w,font)=>{x.font=font;const out=[];let cur='';for(const part of t.split('.')){const tst=cur?cur+'.'+part:part;if(x.measureText(tst).width>w&&cur){out.push(cur+'.');cur=part}else cur=tst}if(cur)out.push(cur);return out.length?out:['']};
+  const fN=`600 26px ${FONT}`,fD=`400 21px ${FONT}`,fC=`600 24px ${FONT}`,fCode=`600 20px ${FONT}`,fDisc=`italic 400 20px ${FONT}`;
+  const codeLines=wrapCode(orderCode(),W-2*P-240,fCode);
+  const rows=[...cart].map(([id,q])=>{const it=byId.get(id);const nl=wrap(it.n,430,fN),dl=it.d?wrap(it.d,430,fD):[];return{it,q,nl,dl,h:nl.length*34+dl.length*27+30+24}});
+  const cust=[['Name',v('cname')],['Phone',v('cphone')],['Facility',v('corg')],['Deliver to',v('caddr')]].filter(r=>r[1]).map(([k,val])=>({k,lines:wrap(val,W-2*P-170,fC)}));
   const note=v('cnote')?wrap('Note: '+v('cnote'),W-2*P,`400 24px ${FONT}`):[];
-  const H=300+cust.length*38+40+60+rows.reduce((a,r)=>a+r.h,0)+120+note.length*32+150;
+  const disc=wrap(`Based on the ${priceNote}. ACE Surgicals confirms availability, delivery and final invoice.`,W-2*P,fDisc);
+  const headH=Math.max(200,154+codeLines.length*26+24);
+  const custH=cust.reduce((a,r)=>a+r.lines.length*34+6,0);
+  const H=headH+90+custH+90+rows.reduce((a,r)=>a+r.h,0)+135+note.length*32+disc.length*28+90;
   c.width=W;c.height=H;x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const logo=document.querySelector('.logo img');try{await logo.decode()}catch(e){}
   try{x.drawImage(logo,P,40,204,120)}catch(e){}
   const {t}=totals();const d=new Date();const date=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
   x.textAlign='right';x.fillStyle='#071266';x.font=`800 40px ${FONT}`;x.fillText('ORDER REQUEST',W-P,82);
-  x.fillStyle='#5A6488';x.font=`400 24px ${FONT}`;x.fillText('Date: '+date,W-P,120);
-  x.font=`600 22px ${FONT}`;x.fillStyle='#0270B8';x.fillText(orderCode(),W-P,154);
-  x.textAlign='left';let y=200;x.fillStyle='#071266';x.fillRect(P,y,W-2*P,4);y+=50;
+  x.fillStyle='#5A6488';x.font=`400 24px ${FONT}`;x.fillText('Date: '+date,W-P,118);
+  x.font=fCode;x.fillStyle='#0270B8';let cy=152;for(const l of codeLines){x.fillText(l,W-P,cy,W-2*P-230);cy+=26}
+  x.textAlign='left';let y=headH;x.fillStyle='#071266';x.fillRect(P,y,W-2*P,4);y+=48;
   x.fillStyle='#0270B8';x.font=`700 20px ${FONT}`;x.fillText('CUSTOMER',P,y);y+=38;
-  for(const [k,val] of cust){x.fillStyle='#5A6488';x.font=`400 24px ${FONT}`;x.fillText(k,P,y);x.fillStyle='#0B1440';x.font=`600 24px ${FONT}`;x.fillText(val.slice(0,60),P+170,y);y+=38}
-  y+=30;x.fillStyle='#EAF3FD';x.fillRect(P,y-34,W-2*P,52);
-  x.fillStyle='#071266';x.font=`700 20px ${FONT}`;x.fillText('ITEM',P+14,y);x.textAlign='right';x.fillText('QTY',700,y);x.fillText('UNIT PRICE',860,y);x.fillText('AMOUNT',W-P-14,y);x.textAlign='left';y+=50;
-  for(const r of rows){let yy=y+10;x.fillStyle='#0B1440';x.font=fN;for(const l of r.nl){x.fillText(l,P+14,yy);yy+=36}
-    x.fillStyle='#5A6488';x.font=fD;for(const l of r.dl){x.fillText(l,P+14,yy);yy+=29}
-    x.font=`400 20px ${FONT}`;x.fillStyle='#0270B8';x.fillText('No. '+r.it.id,P+14,yy);
-    x.textAlign='right';x.fillStyle='#0B1440';x.font=`600 26px ${FONT}`;x.fillText(String(r.q),700,y+10);x.font=`400 24px ${FONT}`;x.fillText(fmt(r.it.p),860,y+10);x.font=`700 26px ${FONT}`;x.fillText(fmt(r.q*r.it.p),W-P-14,y+10);x.textAlign='left';
+  for(const r of cust){x.fillStyle='#5A6488';x.font=`400 24px ${FONT}`;x.fillText(r.k,P,y);x.fillStyle='#0B1440';x.font=fC;for(const l of r.lines){x.fillText(l,P+170,y);y+=34}y+=6}
+  y+=28;x.fillStyle='#EAF3FD';x.fillRect(P,y-34,W-2*P,52);
+  const qX=590,uX=795,aX=W-P-14;
+  x.fillStyle='#071266';x.font=`700 19px ${FONT}`;x.fillText('ITEM',P+14,y);x.textAlign='right';x.fillText('QTY',qX,y);x.fillText('UNIT PRICE',uX,y);x.fillText('AMOUNT',aX,y);x.textAlign='left';y+=50;
+  for(const r of rows){let yy=y+10;x.fillStyle='#0B1440';x.font=fN;for(const l of r.nl){x.fillText(l,P+14,yy,430);yy+=34}
+    x.fillStyle='#5A6488';x.font=fD;for(const l of r.dl){x.fillText(l,P+14,yy,430);yy+=27}
+    x.font=`400 19px ${FONT}`;x.fillStyle='#0270B8';x.fillText('No. '+r.it.id,P+14,yy);
+    x.textAlign='right';x.fillStyle='#0B1440';x.font=`600 24px ${FONT}`;x.fillText(String(r.q),qX,y+10,65);x.font=`400 23px ${FONT}`;x.fillText(fmt(r.it.p),uX,y+10,190);x.font=`700 24px ${FONT}`;x.fillText(fmt(r.q*r.it.p),aX,y+10,195);x.textAlign='left';
     y+=r.h;x.fillStyle='#DCE3F0';x.fillRect(P,y-22,W-2*P,2)}
   y+=10;x.fillStyle='#071266';x.fillRect(P,y,W-2*P,84);x.fillStyle='#fff';x.font=`600 26px ${FONT}`;x.fillText('ESTIMATED TOTAL',P+24,y+53);
-  x.textAlign='right';x.font=`800 38px ${FONT}`;x.fillText(fmt(t),W-P-24,y+56);x.textAlign='left';y+=130;
+  x.textAlign='right';x.font=`800 36px ${FONT}`;x.fillText(fmt(t),W-P-24,y+55,540);x.textAlign='left';y+=126;
   x.fillStyle='#0B1440';x.font=`400 24px ${FONT}`;for(const l of note){x.fillText(l,P,y);y+=32}
-  y+=16;x.fillStyle='#5A6488';x.font=`italic 400 21px ${FONT}`;x.fillText(`Based on the ${priceNote}. ACE Surgicals confirms availability, delivery and final invoice.`.slice(0,110),P,y);
-  y+=40;x.font=`600 21px ${FONT}`;x.fillStyle='#071266';x.fillText('ACE Surgicals Ltd  |  RC 7117725  |  15/16 Post Office Rd, Fagge, Kano  |  +234 907 760 0522',P,y);
+  y+=12;x.fillStyle='#5A6488';x.font=fDisc;for(const l of disc){x.fillText(l,P,y);y+=28}
+  y+=18;x.font=`600 21px ${FONT}`;x.fillStyle='#071266';x.fillText(`ACE Surgicals Ltd  |  RC 7117725  |  15/16 Post Office Rd, Fagge, Kano  |  ${WA_DISPLAY}`,P,y,W-2*P);
   return await new Promise(res=>c.toBlob(res,'image/png'));
 }
 let picURL='',picFile=null;
@@ -697,9 +754,9 @@ document.getElementById('sendPic').addEventListener('click',async()=>{
     document.getElementById('picChat').href=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ACE Surgicals, I am sending my order as a picture.\nOrder code: '+code+(orderLink()?'\nView official order: '+orderLink():''))}`;
     const canShare=!!(navigator.canShare&&navigator.canShare({files:[picFile]}));
     document.getElementById('picShare').hidden=!canShare;
-    document.getElementById('picHelp').innerHTML=canShare?'Tap <b>Share picture</b>, choose WhatsApp, then pick ACE Surgicals (+234 907 760 0522). Not in your contacts? Press and hold the picture to save it, tap <b>Open WhatsApp chat</b> and attach it there.'
+    document.getElementById('picHelp').innerHTML=canShare?`Tap <b>Share picture</b>, choose WhatsApp, then pick ACE Surgicals (${esc(WA_DISPLAY)}). Not in your contacts? Press and hold the picture to save it, tap <b>Open WhatsApp chat</b> and attach it there.`
       :'Save the picture (or press and hold it and choose Save), then open the WhatsApp chat with ACE Surgicals and attach it.';
-    closeCart();document.getElementById('picModal').hidden=false;scrim.classList.add('on');
+    closeCart(true);document.getElementById('picModal').hidden=false;scrim.classList.add('on');document.getElementById('picClose').focus();
   }catch(e){toast('Could not create the picture. Use Send order on WhatsApp instead.')}
   btn.disabled=false;
 });
@@ -707,7 +764,7 @@ document.getElementById('picShare').addEventListener('click',()=>{
   if(!picFile)return;
   navigator.share({files:[picFile],title:'ACE Surgicals order',text:'Order code: '+orderCode()}).catch(()=>{});
 });
-document.getElementById('picClose').onclick=closeModals;
+document.getElementById('picClose').onclick=()=>closeModals();
 
 let tt;function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 
@@ -718,12 +775,14 @@ if(SHEET_CSV_URL){
   fetch(SHEET_CSV_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
     const list=fromSheet(t);if(!list)return;
     setItems(list);
+    savedCart.forEach(([id,qty])=>{if(byId.has(id)&&qty>0&&!cart.has(id))cart.set(id,qty)});
     [...cart.keys()].forEach(id=>{if(!byId.has(id))cart.delete(id)});
     store.set('ace-cart',[...cart]);
     priceNote='current ACE Surgicals price list';
     document.getElementById('listDate').textContent='always up to date';
     document.getElementById('listDate2').textContent='current price list';
     renderRail();renderGrid();renderCart();
+    if(!vModal.hidden&&document.getElementById('vText').value.trim())checkOrder(document.getElementById('vText').value);
   }).catch(()=>{});
 }
 </script>
