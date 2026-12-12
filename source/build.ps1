@@ -1,5 +1,116 @@
 $ErrorActionPreference = 'Stop'
 $H = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ROOT = Split-Path -Parent $H
+
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+
+function Get-ColIndex([string]$ref) {
+    $letters = ($ref -replace '[^A-Za-z]', '').ToUpper()
+    $n = 0
+    for ($i = 0; $i -lt $letters.Length; $i++) {
+        $n = $n * 26 + ([int][char]$letters[$i] - 64)
+    }
+    return $n - 1
+}
+
+function Parse-Price([string]$v) {
+    $clean = ($v -replace '[^0-9.]', '')
+    if (-not $clean) { return 0 }
+    return [int][Math]::Round([double]$clean)
+}
+
+function Read-ProductsXlsx([string]$xlsxPath) {
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($xlsxPath)
+    try {
+        $shared = @()
+        $ssEntry = $zip.GetEntry('xl/sharedStrings.xml')
+        if ($ssEntry) {
+            $sr = New-Object System.IO.StreamReader($ssEntry.Open(), [System.Text.Encoding]::UTF8)
+            [xml]$ssXml = $sr.ReadToEnd(); $sr.Close()
+            $nsS = New-Object System.Xml.XmlNamespaceManager($ssXml.NameTable)
+            $nsS.AddNamespace('s', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+            foreach ($si in $ssXml.SelectNodes('//s:si', $nsS)) {
+                $shared += (($si.SelectNodes('.//s:t', $nsS) | ForEach-Object { $_.InnerText }) -join '')
+            }
+        }
+        $shEntry = $zip.GetEntry('xl/worksheets/sheet1.xml')
+        $sr2 = New-Object System.IO.StreamReader($shEntry.Open(), [System.Text.Encoding]::UTF8)
+        [xml]$shXml = $sr2.ReadToEnd(); $sr2.Close()
+    } finally {
+        $zip.Dispose()
+    }
+
+    $ns = New-Object System.Xml.XmlNamespaceManager($shXml.NameTable)
+    $ns.AddNamespace('s', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+    $xmlRows = $shXml.SelectNodes('//s:sheetData/s:row', $ns)
+    if ($xmlRows.Count -lt 2) { return $null }
+
+    $parsedRows = New-Object System.Collections.ArrayList
+    foreach ($row in $xmlRows) {
+        $vals = @{}
+        foreach ($c in $row.SelectNodes('s:c', $ns)) {
+            $idx = Get-ColIndex ($c.GetAttribute('r'))
+            $t = $c.GetAttribute('t')
+            if ($t -eq 'inlineStr') {
+                $val = (($c.SelectNodes('.//s:t', $ns) | ForEach-Object { $_.InnerText }) -join '')
+            } elseif ($t -eq 's') {
+                $vNode = $c.SelectSingleNode('s:v', $ns)
+                $val = if ($vNode -and $vNode.InnerText -ne '') { $shared[[int]$vNode.InnerText] } else { '' }
+            } else {
+                $vNode = $c.SelectSingleNode('s:v', $ns)
+                $val = if ($vNode) { $vNode.InnerText } else { '' }
+            }
+            $vals[$idx] = $val.Trim()
+        }
+        if ($vals.Count -gt 0) { [void]$parsedRows.Add($vals) }
+    }
+
+    $header = $parsedRows[0]
+    function Find-Col([string]$prefix) {
+        foreach ($k in $header.Keys) {
+            if ($header[$k].ToLower().StartsWith($prefix)) { return $k }
+        }
+        return -1
+    }
+    $ciNo = Find-Col 'no'; $ciC = Find-Col 'category'; $ciN = Find-Col 'product'
+    $ciD = Find-Col 'description'; $ciP = Find-Col 'price'; $ciPh = Find-Col 'photo'; $ciSh = Find-Col 'show'
+    if ($ciNo -lt 0 -or $ciN -lt 0 -or $ciP -lt 0) { return $null }
+
+    $items = New-Object System.Collections.ArrayList
+    for ($r = 1; $r -lt $parsedRows.Count; $r++) {
+        $row = $parsedRows[$r]
+        $noStr = if ($row.ContainsKey($ciNo)) { $row[$ciNo] } else { '' }
+        $prodId = 0; $tmpD = 0.0
+        if (-not [double]::TryParse($noStr, [ref]$tmpD)) { continue }
+        $prodId = [int]$tmpD
+        $name = if ($row.ContainsKey($ciN)) { $row[$ciN] } else { '' }
+        $priceStr = if ($row.ContainsKey($ciP)) { $row[$ciP] } else { '' }
+        $price = Parse-Price $priceStr
+        $show = if ($ciSh -ge 0 -and $row.ContainsKey($ciSh)) { $row[$ciSh] } else { '' }
+        if (-not $prodId -or -not $name -or -not $price) { continue }
+        if ($show -match '^(no|n|hide|hidden|false|0)$') { continue }
+
+        $cat = if ($ciC -ge 0 -and $row.ContainsKey($ciC) -and $row[$ciC]) { $row[$ciC] } else { 'Other Items' }
+        $desc = if ($ciD -ge 0 -and $row.ContainsKey($ciD)) { $row[$ciD] } else { '' }
+        $photo = if ($ciPh -ge 0 -and $row.ContainsKey($ciPh)) { $row[$ciPh] } else { '' }
+        $obj = [ordered]@{ id = $prodId; c = $cat; n = $name; d = $desc; p = $price }
+        if ($photo) { $obj['photo'] = $photo }
+        [void]$items.Add([pscustomobject]$obj)
+    }
+    return $items
+}
+
+$xlsxPath = Join-Path $ROOT 'ACE_Surgicals_Products.xlsx'
+$jsonPath = Join-Path $H 'products.json'
+if (Test-Path $xlsxPath) {
+    $d = Read-ProductsXlsx $xlsxPath
+    if ($d -and $d.Count -gt 0) {
+        $jsonOut = $d | ConvertTo-Json -Depth 4
+        [System.IO.File]::WriteAllText($jsonPath, $jsonOut + "`n", (New-Object System.Text.UTF8Encoding($false)))
+    }
+} else {
+    $d = [System.IO.File]::ReadAllText($jsonPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+}
 
 $s = [System.IO.File]::ReadAllText((Join-Path $H 'template.html'), [System.Text.Encoding]::UTF8)
 $s = $s.Replace("`r`n", "`n")
@@ -10,7 +121,6 @@ if ($idx -ge 0) {
     $s = $s.Substring(0, $idx) + $imgSym + $s.Substring($idx + $searchSym.Length)
 }
 
-$d = [System.IO.File]::ReadAllText((Join-Path $H 'products.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json
 $CATS = [System.Collections.ArrayList]@(
     "Ward Equipment","General Medical Equipment","Maternity & Gynecology","Surgical & Theatre",
     "Surgical Instrument","Radiology & Imaging","Laboratory & Diagnostics","Ophthalmology",
@@ -58,15 +168,20 @@ $rows = foreach ($item in $d) {
         (ConvertTo-AsciiJsonString $item.d),
         [string][int]$item.p
     )
-    if ($item.photo -and $item.photo.Trim() -ne '') {
+    if ($item.PSObject.Properties['photo'] -and $item.photo -and $item.photo.Trim() -ne '') {
         $parts += (ConvertTo-AsciiJsonString $item.photo)
     }
     '[' + ($parts -join ',') + ']'
 }
 $dataJson = '[' + ($rows -join ',') + ']'
 
-$logoBytes = [System.IO.File]::ReadAllBytes((Join-Path $H 'logo.webp'))
-$logo = 'data:image/webp;base64,' + [Convert]::ToBase64String($logoBytes)
+$logoJpg = Join-Path $H 'logo.jpg'
+$logoWebp = Join-Path $H 'logo.webp'
+if (Test-Path $logoJpg) {
+    $logo = 'data:image/jpeg;base64,' + [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($logoJpg))
+} else {
+    $logo = 'data:image/webp;base64,' + [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($logoWebp))
+}
 
 $s = $s.Replace('__CATS__', $catsJson).Replace('__DATA__', $dataJson).Replace('__LOGO__', $logo)
 
@@ -114,6 +229,6 @@ $site = $head + $page.Substring(0, $svgIdx) +
     "<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>`n</head>`n<body>`n" +
     $page.Substring($svgIdx) + "`n</body>`n</html>`n"
 
-$outPath = Join-Path (Split-Path -Parent $H) 'index.html'
+$outPath = Join-Path $ROOT 'index.html'
 [System.IO.File]::WriteAllText($outPath, $site, [System.Text.Encoding]::ASCII)
-Write-Host "Built $outPath ($($site.Length) bytes, pure ASCII)"
+Write-Host "Built $outPath ($($site.Length) bytes, $($d.Count) items, pure ASCII)"

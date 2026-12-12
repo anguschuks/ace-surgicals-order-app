@@ -40,7 +40,7 @@ If the sheet can't be reached, the app uses its built-in list.
 
 ### Option B: rebuild the built-in list
 
-Edit `source/products.json`, then run `python3 source/build.py` (or on Windows without Python, `powershell -ExecutionPolicy Bypass -File source/build.ps1`) to regenerate `index.html`.
+Edit `ACE_Surgicals_Products.xlsx`, then run `python3 source/build.py` (or on Windows without Python, `powershell -ExecutionPolicy Bypass -File source/build.ps1`). Both scripts read `ACE_Surgicals_Products.xlsx` directly, keep `source/products.json` in sync automatically, and regenerate `index.html`.
 
 ## Photos
 
