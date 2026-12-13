@@ -392,6 +392,7 @@ footer a{color:#fff}
    If it can't be reached, the built-in copy below is used. */
 const CATALOG_URL="https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/catalog/public";
 const PHOTO_OV_URL="https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/catalog_photos/";
+const ORDERS_URL="https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/orders";
 /* Folder (next to this file on your website) holding product photos (see source/photos.json). */
 const PHOTO_FOLDER="photos/";
 const WA_NUMBER="2349077600522";
@@ -1339,6 +1340,44 @@ function updateLink(){
   a.setAttribute('aria-disabled',valid().length?'true':'false');
   document.getElementById('waWarn').hidden=href.length<3500;
 }
+let _lastOrdKey='';
+function recordOrderInQuoteDesk(){
+  if(!cart.size||valid().length)return;
+  const v=k=>document.getElementById(k).value.trim();
+  const nm=v('cname'),org=v('corg'),ph=v('cphone'),addr=v('caddr'),nt=v('cnote');
+  const fullName=(org?(nm+' ('+org+')'):nm).slice(0,160);
+  const {t}=totals();
+  const code=orderCode();
+  const key=code+'|'+fullName+'|'+ph;
+  if(key===_lastOrdKey)return;
+  _lastOrdKey=key;
+  const items=[];
+  cart.forEach((qty,id)=>{
+    const it=byId.get(id);if(!it)return;
+    items.push({mapValue:{fields:{
+      code:{stringValue:'ACE-'+id},
+      name:{stringValue:String(it.n||'Item').slice(0,160)},
+      qty:{integerValue:String(Math.max(1,Math.round(qty)))},
+      price:{integerValue:String(Math.max(0,Math.round(it.p||0)))}
+    }}});
+  });
+  if(!items.length)return;
+  const docId='ord-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+  const fields={
+    customerName:{stringValue:fullName},
+    phone:{stringValue:ph.slice(0,40)},
+    town:{stringValue:addr.slice(0,100)},
+    notes:{stringValue:((nt?nt+' \u00b7 ':'')+'Order code: '+code).slice(0,1000)},
+    items:{arrayValue:{values:items.slice(0,150)}},
+    total:{doubleValue:Math.max(0,Math.round(t||0))},
+    source:{stringValue:'order-desk'},
+    status:{stringValue:'new'},
+    createdAt:{doubleValue:Date.now()}
+  };
+  try{
+    fetch(ORDERS_URL+'?documentId='+encodeURIComponent(docId),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields}),keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
 document.getElementById('send').addEventListener('click',e=>{
   const errs=valid();const err=document.getElementById('err');
   if(errs.length){e.preventDefault();
@@ -1346,9 +1385,10 @@ document.getElementById('send').addEventListener('click',e=>{
     if(errs.includes('phone'))document.getElementById('f-phone').classList.add('bad');
     err.textContent=errs.length===2?'Add your name and phone number so we can reach you.':errs[0]==='name'?'Add your name so we know who is ordering.':'Enter a phone number with at least 10 digits.';
     document.getElementById(errs[0]==='name'?'cname':'cphone').focus();return}
-  err.textContent='';updateLink();
+  err.textContent='';updateLink();recordOrderInQuoteDesk();
 });
 document.getElementById('copy').addEventListener('click',()=>{
+  if(!valid().length)recordOrderInQuoteDesk();
   const txt=message();
   const fallback=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Order text copied')}catch(e){toast('Select and copy the text manually')}ta.remove()};
   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>toast(`Order copied. Paste it into WhatsApp to ${WA_DISPLAY}`),fallback);else fallback();
@@ -1489,6 +1529,7 @@ async function copyPicBlob(blobOrPromise){
 }
 document.getElementById('sendPic').addEventListener('click',async()=>{
   const errs=valid();if(errs.length){document.getElementById('send').click();return}
+  recordOrderInQuoteDesk();
   const btn=document.getElementById('sendPic');btn.disabled=true;
   try{
     const blobP=orderImage();
