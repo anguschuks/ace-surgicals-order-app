@@ -1361,19 +1361,20 @@ function recordOrderInQuoteDesk(){
     }}});
   });
   if(!items.length)return;
+  const docId='ord-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   const fields={
     customerName:{stringValue:fullName},
     phone:{stringValue:ph.slice(0,40)},
     town:{stringValue:addr.slice(0,100)},
     notes:{stringValue:((nt?nt+' · ':'')+'Order code: '+code).slice(0,1000)},
     items:{arrayValue:{values:items.slice(0,150)}},
-    total:{integerValue:String(Math.max(0,Math.round(t||0)))},
+    total:{doubleValue:Math.max(0,Math.round(t||0))},
     source:{stringValue:'order-desk'},
     status:{stringValue:'new'},
-    createdAt:{integerValue:String(Date.now())}
+    createdAt:{doubleValue:Date.now()}
   };
   try{
-    fetch(ORDERS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields}),keepalive:true}).catch(()=>{});
+    fetch(ORDERS_URL+'?documentId='+encodeURIComponent(docId),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields}),keepalive:true}).catch(()=>{});
   }catch(e){}
 }
 document.getElementById('send').addEventListener('click',e=>{
