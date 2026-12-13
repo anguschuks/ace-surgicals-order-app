@@ -67,11 +67,12 @@ Near the top of the script in `index.html`:
 
 ## Hosting
 
-**Important:** GitHub's rules don't allow GitHub Pages to host a site whose main purpose is selling, so this app should move to a host that allows business use (Cloudflare Pages or Netlify, both free, or the acesurgicalsltd.com hosting). It is a static folder, so moving it is just uploading the repository contents.
+The app is live at **https://ace-surgicals.netlify.app**, hosted on Netlify (project `ace-surgicals`).
 
-**GitHub Pages (current):** in this repository go to **Settings → Pages**, set **Source** to *Deploy from a branch*, choose `main` and `/ (root)`, then click **Save**. The app will be live at `https://anguschuks.github.io/ace-surgicals-order-app/`.
-
-It can also be uploaded to `acesurgicalsltd.com` as-is, for example as `/order/index.html` with the `photos` folder beside it.
+- Netlify is linked to this repository: every push to `main` is published automatically within a minute or two. `netlify.toml` tells it there's no build step and adds security headers.
+- To undo a bad change, revert the commit on GitHub; Netlify publishes the fix.
+- GitHub Pages should stay switched off (GitHub's rules don't allow sales sites there).
+- A custom address such as `order.acesurgicalsltd.com` can be added in Netlify under **Manage → Name and address**.
 
 ---
 
