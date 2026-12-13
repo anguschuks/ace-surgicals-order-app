@@ -361,6 +361,7 @@ footer a{color:#fff}
     <p class="fine" id="picHelp">Tap <b>Share picture</b> and choose WhatsApp, then pick ACE Surgicals (<span data-wa-phone>+234 907 760 0522</span>).</p>
     <div class="btnrow">
       <button class="wa" id="picShare" type="button"><svg class="i"><use href="#i-wa"/></svg>Share picture</button>
+      <button class="ghostbtn" id="picCopy" type="button">Copy picture</button>
       <a class="ghostbtn" id="picSave" href="#" download="ACE-order.png">Save picture</a>
       <a class="ghostbtn" id="picChat" href="https://wa.me/2349077600522" target="_blank" rel="noopener noreferrer">Open WhatsApp chat with ACE Surgicals</a>
     </div>
@@ -794,24 +795,43 @@ async function orderImage(){
   y+=18;x.font=`600 21px ${FONT}`;x.fillStyle='#071266';x.fillText(`ACE Surgicals Ltd  |  RC 7117725  |  15/16 Post Office Rd, Fagge, Kano  |  ${WA_DISPLAY}`,P,y,W-2*P);
   return await new Promise(res=>c.toBlob(res,'image/png'));
 }
-let picURL='',picFile=null;
+let picURL='',picFile=null,picBlob=null;
+async function copyPicBlob(blobOrPromise){
+  if(!(navigator.clipboard&&navigator.clipboard.write&&typeof ClipboardItem==='function'))return false;
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':blobOrPromise})]);return true}
+  catch(e){try{const b=await blobOrPromise;await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);return true}catch(e2){return false}}
+}
 document.getElementById('sendPic').addEventListener('click',async()=>{
   const errs=valid();if(errs.length){document.getElementById('send').click();return}
   const btn=document.getElementById('sendPic');btn.disabled=true;
   try{
-    const blob=await orderImage();const code=orderCode();
+    const blobP=orderImage();
+    const copyP=copyPicBlob(blobP);
+    const [blob,copied]=await Promise.all([blobP,copyP]);
+    const code=orderCode();
     if(picURL)URL.revokeObjectURL(picURL);picURL=URL.createObjectURL(blob);
+    picBlob=blob;
     picFile=new File([blob],code+'.png',{type:'image/png'});
     document.getElementById('picImg').src=picURL;
     const sv=document.getElementById('picSave');sv.href=picURL;sv.download=code+'.png';
     document.getElementById('picChat').href=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ACE Surgicals, I am sending my order as a picture.\nOrder code: '+code+(orderLink()?'\nView official order: '+orderLink():''))}`;
     const canShare=!!(navigator.canShare&&navigator.canShare({files:[picFile]}));
+    const canCopy=!!(navigator.clipboard&&navigator.clipboard.write&&typeof ClipboardItem==='function');
     document.getElementById('picShare').hidden=!canShare;
-    document.getElementById('picHelp').innerHTML=canShare?`Tap <b>Share picture</b>, choose WhatsApp, then pick ACE Surgicals (${esc(WA_DISPLAY)}). Not in your contacts? Press and hold the picture to save it, tap <b>Open WhatsApp chat</b> and attach it there.`
-      :'Save the picture (or press and hold it and choose Save), then open the WhatsApp chat with ACE Surgicals and attach it.';
+    document.getElementById('picCopy').hidden=!canCopy;
+    document.getElementById('picHelp').innerHTML=copied
+      ?'<b>Copied to your clipboard.</b> Tap <b>Open WhatsApp chat</b> and paste it straight into the chat.'+(canShare?' You can also tap <b>Share picture</b>.':'')
+      :(canShare?`Tap <b>Share picture</b>, choose WhatsApp, then pick ACE Surgicals (${esc(WA_DISPLAY)}). Not in your contacts? Press and hold the picture to save it, tap <b>Open WhatsApp chat</b> and attach it there.`
+      :'Save the picture (or press and hold it and choose Save), then open the WhatsApp chat with ACE Surgicals and attach it.');
     closeCart(true);document.getElementById('picModal').hidden=false;scrim.classList.add('on');lockPage();document.getElementById('picClose').focus();
+    if(copied)toast('Order picture copied — paste it into WhatsApp');
   }catch(e){toast('Could not create the picture. Use Send order on WhatsApp instead.')}
   btn.disabled=false;
+});
+document.getElementById('picCopy').addEventListener('click',async()=>{
+  if(!picBlob)return;
+  const ok=await copyPicBlob(picBlob);
+  toast(ok?'Order picture copied — paste it into WhatsApp':'Could not copy picture. Use Save picture instead.');
 });
 document.getElementById('picShare').addEventListener('click',()=>{
   if(!picFile)return;
