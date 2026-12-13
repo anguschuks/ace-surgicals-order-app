@@ -382,6 +382,7 @@ footer a{color:#fff}
 /* Live price list, published by ACE Quote Desk from GOODS PRICE LIST in QUOTES.xlsx (selling prices only).
    If it can't be reached, the built-in copy below is used. */
 const CATALOG_URL="https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/catalog/public";
+const PHOTO_OV_URL="https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/catalog_photos/";
 /* Folder (next to this file on your website) holding product photos (see source/photos.json). */
 const PHOTO_FOLDER="photos/";
 const WA_NUMBER="2349077600522";
@@ -483,7 +484,7 @@ function setItems(list){
 }
 function photoSrc(p){
   p=String(p||'').trim();if(!p)return '';
-  if(/^https?:\/\//i.test(p))return p;
+  if(/^https?:\/\//i.test(p)||/^data:image\/(jpeg|png|webp);base64,/i.test(p))return p;
   if(/^(javascript|data|vbscript):/i.test(p)||p.includes('..')||p.startsWith('//'))return '';
   return p.startsWith('/')?p:PHOTO_FOLDER+p;
 }
@@ -836,6 +837,34 @@ function showCartNote(removed,changed){
   el.hidden=false;
   toast(removed.length?'Your order changed: an item is no longer available':'Your order was updated with today’s prices');
 }
+function setCardPhoto(id,src){
+  const it=byId.get(id);if(!it)return;
+  it.photo=src||'';
+  const el=cardEls.get(id);const pic=el&&el.querySelector('.pic');if(!pic)return;
+  const oldImg=pic.querySelector('img');if(oldImg)oldImg.remove();
+  const s=photoSrc(it.photo);
+  if(s){
+    const im=document.createElement('img');im.src=s;im.alt=it.n;im.loading='lazy';im.decoding='async';im.dataset.fb='card';
+    pic.insertBefore(im,pic.firstChild);pic.classList.add('hasimg');pic.dataset.zoom=String(id);pic.setAttribute('role','button');pic.setAttribute('tabindex','0');pic.setAttribute('aria-label','View larger photo of '+it.n);
+  }else{
+    pic.classList.remove('hasimg');pic.removeAttribute('data-zoom');pic.removeAttribute('role');pic.removeAttribute('tabindex');pic.removeAttribute('aria-label');
+  }
+  if(cart.has(id))renderCart();
+}
+function applyPhotoOverrides(ov){
+  if(!ov||typeof ov!=='object')return;
+  for(const [k,ver] of Object.entries(ov)){
+    const id=+k;if(!id||!byId.has(id))continue;
+    if(ver==='none'){setCardPhoto(id,'');continue}
+    const v=String(ver||'');if(!v)continue;
+    const cached=store.get('ace-po-'+id);
+    if(cached&&cached.v===v&&/^data:image\/(jpeg|png|webp);base64,/i.test(cached.u||'')){setCardPhoto(id,cached.u);continue}
+    fetch(PHOTO_OV_URL+encodeURIComponent(String(id)),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(doc=>{
+      const u=(((doc||{}).fields||{}).dataUrl||{}).stringValue||'';
+      if(/^data:image\/(jpeg|png|webp);base64,/i.test(u)){store.set('ace-po-'+id,{v,u});setCardPhoto(id,u)}
+    }).catch(()=>{});
+  }
+}
 if(CATALOG_URL){
   const ctl=typeof AbortController==='function'?new AbortController():null;
   const timer=setTimeout(()=>ctl&&ctl.abort(),12000);
@@ -845,7 +874,7 @@ if(CATALOG_URL){
     if(!j||!Array.isArray(j.items)||!Array.isArray(j.cats))throw 0;
     const list=fromRows(j.cats,j.items);
     if(!list.length)throw 0;
-    if(j.updated&&j.updated===CATALOG0.updated&&list.length===items.length){document.getElementById('feedWarn').hidden=true;return}
+    if(j.updated&&j.updated===CATALOG0.updated&&list.length===items.length){document.getElementById('feedWarn').hidden=true;applyPhotoOverrides(j.photoOv);return}
     const before=new Map([...cart].map(([id])=>{const it=byId.get(id);return [id,it?{n:it.n+(it.d?' ('+it.d+')':''),p:it.p}:null]}));
     j.cats.forEach(c=>{c=String(c);if(!CAT_ORDER.includes(c))CAT_ORDER.push(c)});
     setItems(list);
@@ -862,6 +891,7 @@ if(CATALOG_URL){
     document.getElementById('listDate2').textContent=(ds?ds+' ':'current ')+'price list';
     document.getElementById('feedWarn').hidden=true;
     renderRail();buildGrid();renderGrid();renderCart();showCartNote(removed,changed);
+    applyPhotoOverrides(j.photoOv);
     if(!vModal.hidden&&document.getElementById('vText').value.trim())checkOrder(document.getElementById('vText').value);
   }).catch(()=>{clearTimeout(timer);showFeedWarn()});
 }
