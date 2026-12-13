@@ -9,6 +9,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071266'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%230398F5' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: sticky brand bar + category rail over a dense product grid; order drawer slides from the right (bottom sheet on phones). */
@@ -83,6 +84,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .price small{font-family:var(--f-body);font-weight:500;font-size:11px;color:var(--muted);display:block;letter-spacing:.02em}
 .add{height:38px;border:0;border-radius:10px;background:var(--sky);color:#fff;font-weight:600;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .add:hover{filter:brightness(.95)}
+.oos{height:38px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--muted);font-weight:600;font-size:13px;padding:0 12px;display:flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.oos:hover{border-color:var(--sky);color:var(--navy)}
 .step{display:flex;align-items:center;border:1.5px solid var(--sky);border-radius:10px;height:38px;overflow:hidden}
 .step button{width:34px;height:100%;border:0;background:var(--sky-soft);color:var(--sky-ink);font-size:18px;font-weight:600;cursor:pointer}
 .step input{width:40px;height:100%;border:0;text-align:center;background:var(--surface);font-weight:600;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
@@ -495,7 +498,7 @@ const ico=(n)=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 let cart=new Map(); let q=''; let sort='sn';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const savedCart=store.get('ace-cart')||[];
-savedCart.forEach(([id,qty])=>{if(byId.has(id)&&qty>0)cart.set(id,qty)});
+savedCart.forEach(([id,qty])=>{const it=byId.get(id);if(it&&!it.oos&&qty>0)cart.set(id,qty)});
 const savedCust=store.get('ace-cust')||{};
 
 /* Category rail */
@@ -509,13 +512,13 @@ rail.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return
 /* Grid */
 const grid=document.getElementById('grid');
 function ctrl(it){
-  if(it.oos)return `<a class="add" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ACE Surgicals, when will '+it.n+(it.d?' ('+it.d+')':'')+' (No. '+it.id+') be back in stock?')}" target="_blank" rel="noopener noreferrer" style="opacity:.85;text-decoration:none">Out of stock · ask</a>`;
+  if(it.oos)return `<a class="oos" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ACE Surgicals, when will '+it.n+(it.d?' ('+it.d+')':'')+' (No. '+it.id+') be back in stock?')}" target="_blank" rel="noopener noreferrer">Out of stock · ask</a>`;
   const qn=cart.get(it.id);
   return qn?`<div class="step"><button data-a="dec" data-id="${it.id}" aria-label="Fewer">−</button><input type="number" min="0" inputmode="numeric" value="${qn}" data-id="${it.id}" id="qty-${it.id}" aria-label="Quantity of ${esc(it.n)}"><button data-a="inc" data-id="${it.id}" aria-label="More">+</button></div>`
            :`<button class="add" data-a="add" data-id="${it.id}">${ico('cart')} Add</button>`;
 }
 function card(it){
-  const src=photoSrc(it.photo);const pic=src?`<img src="${esc(src)}" alt="${esc(it.n)}" loading="lazy" data-fb="card">${ico(it.ic)}`:ico(it.ic);
+  const src=photoSrc(it.photo);const pic=src?`<img src="${esc(src)}" alt="${esc(it.n)}" loading="lazy" decoding="async" data-fb="card">${ico(it.ic)}`:ico(it.ic);
   return `<article class="card" data-id="${it.id}"><div class="pic${src?' hasimg':''}"${src?` data-zoom="${it.id}" role="button" tabindex="0" aria-label="View larger photo of ${esc(it.n)}"`:''}>${pic}<span class="sn">No. ${it.id}</span><span class="cat">${esc(it.c)}</span></div>
   <div class="body"><h3 class="name">${esc(it.n)}</h3>${it.d?`<p class="desc">${esc(it.d)}</p>`:''}
   <div class="foot"><div class="price">${fmt(it.p)}<small>per unit</small></div><div class="ctl">${ctrl(it)}</div></div></div></article>`;
@@ -554,8 +557,10 @@ function refreshCard(id){
 /* Cart ops */
 let cartTouched=false;
 function setQty(id,n){
-  cartTouched=true;
+  const it=byId.get(id);
   n=Math.max(0,Math.min(9999,Math.floor(n)||0));
+  if(!it||(it.oos&&n>0))return;
+  cartTouched=true;
   if(n)cart.set(id,n);else cart.delete(id);
   store.set('ace-cart',[...cart]);
   refreshCard(id);renderCart();
@@ -608,7 +613,7 @@ function renderCart(){
   const L=document.getElementById('lines');
   document.getElementById('orderMeta').hidden=!lines;document.getElementById('df').hidden=!lines;
   if(!lines){L.innerHTML=`<div class="dempty">${ico('cart')}<p><b>Your order is empty.</b><br>Tap “Add” on any item to start.</p></div>`;return}
-  L.innerHTML=[...cart].map(([id,qty])=>{const it=byId.get(id);const src=photoSrc(it.photo);return `<div class="line"><div class="mini${src?' hasimg':''}">${src?`<img src="${esc(src)}" alt="" loading="lazy" data-fb="mini">${ico(it.ic)}`:ico(it.ic)}</div>
+  L.innerHTML=[...cart].map(([id,qty])=>{const it=byId.get(id);const src=photoSrc(it.photo);return `<div class="line"><div class="mini${src?' hasimg':''}">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" data-fb="mini">${ico(it.ic)}`:ico(it.ic)}</div>
    <div class="ln"><b>${esc(it.n)}</b>${it.d?`<span>${esc(it.d)}</span>`:''}<span class="unit">No. ${id} · ${fmt(it.p)} each</span></div>
    <div class="lr"><span class="lt">${fmt(qty*it.p)}</span><div class="step"><button data-a="dec" data-id="${id}" aria-label="Fewer">−</button><input type="number" min="0" value="${qty}" data-id="${id}" id="cqty-${id}" aria-label="Quantity"><button data-a="inc" data-id="${id}" aria-label="More">+</button></div><button class="rm" data-a="rm" data-id="${id}">Remove</button></div></div>`}).join('');
   document.getElementById('tcount').textContent=`${lines} product${lines===1?'':'s'} · ${n} unit${n===1?'':'s'}`;
@@ -840,6 +845,7 @@ if(CATALOG_URL){
     if(!j||!Array.isArray(j.items)||!Array.isArray(j.cats))throw 0;
     const list=fromRows(j.cats,j.items);
     if(!list.length)throw 0;
+    if(j.updated&&j.updated===CATALOG0.updated&&list.length===items.length){document.getElementById('feedWarn').hidden=true;return}
     const before=new Map([...cart].map(([id])=>{const it=byId.get(id);return [id,it?{n:it.n+(it.d?' ('+it.d+')':''),p:it.p}:null]}));
     j.cats.forEach(c=>{c=String(c);if(!CAT_ORDER.includes(c))CAT_ORDER.push(c)});
     setItems(list);
