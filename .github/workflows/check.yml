@@ -1,0 +1,26 @@
+name: Check app
+# Runs on every push and pull request: rebuilds index.html from source/ and runs the smoke test.
+# A red cross on the commit means something is broken; fix it before customers notice.
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: index.html matches source/
+        run: |
+          python3 source/build.py
+          git diff --exit-code index.html || (echo "index.html is out of date: run python3 source/build.py and commit it" && exit 1)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Smoke test
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tests/smoke.js

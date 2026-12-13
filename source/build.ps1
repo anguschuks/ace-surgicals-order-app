@@ -17,13 +17,6 @@ $count = ([regex]::Matches($catalogText, '\[\d+,\d+,')).Count
 
 $s = [System.IO.File]::ReadAllText((Join-Path $H 'template.html'), [System.Text.Encoding]::UTF8)
 $s = $s.Replace("`r`n", "`n")
-$searchSym = '<symbol id="i-search"'
-$imgSym = '<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></symbol>' + "`n" + $searchSym
-$idx = $s.IndexOf($searchSym)
-if ($idx -ge 0) {
-    $s = $s.Substring(0, $idx) + $imgSym + $s.Substring($idx + $searchSym.Length)
-}
-
 $logoJpg = Join-Path $H 'logo.jpg'
 $logoWebp = Join-Path $H 'logo.webp'
 if (Test-Path $logoJpg) {

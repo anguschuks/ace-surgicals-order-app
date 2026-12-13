@@ -142,14 +142,21 @@ legend{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight
 .f.bad input{border-color:var(--danger)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:420px){.two{grid-template-columns:1fr}}
-.df{border-top:1px solid var(--line);padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
-.wa{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:12px;background:var(--wa);color:var(--wa-ink);font-weight:700;font-size:16px;text-decoration:none}
+.df{border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+.df .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.df .row2>button{min-height:44px;height:auto;padding:6px 10px;font-size:14px;line-height:1.2}
+.df .alt{justify-content:center;text-align:center}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;height:48px;border-radius:12px;background:var(--wa);color:var(--wa-ink);font-weight:700;font-size:16px;text-decoration:none}
 .wa svg{font-size:22px;stroke:none;fill:currentColor}
 .wa[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .alt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 .alt b{color:var(--fg);user-select:all;font-variant-numeric:tabular-nums}
 .ghost{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 10px;cursor:pointer;font-size:12.5px;font-weight:600}
-.err{color:var(--danger);font-size:13px;min-height:1em;margin:0}
+.err{color:var(--danger);font-size:13px;margin:0}
+.err:empty{display:none}
+.note{margin:10px 0 0}
+.note ul{margin:4px 0 0;padding-left:18px}
+.card.off{display:none}
 .warn{color:#9A5B00;background:#FFF7E6;border:1px solid #F2D29B;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:0}
 .imgview{width:100%;max-height:60vh;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;display:block}
 .imgmeta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -163,7 +170,7 @@ footer .wrap{padding-block:28px 120px;display:grid;grid-template-columns:repeat(
 footer h3{margin:0 0 6px;font-family:var(--f-display);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:#7CC8FF}
 footer p{margin:2px 0;color:#D7DEF8}
 footer a{color:#fff}
-.wa2{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:12px;border:1.5px solid var(--wa);background:var(--surface);color:var(--fg);font-weight:600;font-size:15px;cursor:pointer}
+.wa2{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;border:1.5px solid var(--wa);background:var(--surface);color:var(--fg);font-weight:600;font-size:15px;cursor:pointer}
 .wa2 svg{font-size:20px}
 .modal{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));background:var(--surface);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
 .mb{padding:14px 18px 18px;overflow-y:auto;display:grid;gap:12px}
@@ -292,6 +299,7 @@ footer a{color:#fff}
         </select>
       </div>
     </section>
+    <p class="warn" id="feedWarn" role="status" hidden></p>
     <div class="count" id="count" aria-live="polite"></div>
     <div class="grid" id="grid"></div>
   </div>
@@ -314,6 +322,7 @@ footer a{color:#fff}
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Your order" aria-hidden="true">
   <div class="dh"><h2>Your order</h2><button class="x" id="closeCart" aria-label="Close order">&#xd7;</button></div>
   <div class="db" id="db">
+    <div class="warn note" id="cartNote" role="status" hidden></div>
     <div id="lines"></div>
     <div id="orderMeta">
       <div class="totals"><span id="tcount"></span><b id="ttotal">&#x20a6;0</b></div>
@@ -334,10 +343,13 @@ footer a{color:#fff}
   </div>
   <div class="df" id="df">
     <p class="err" id="err" role="alert"></p>
-    <p class="warn" id="waWarn" hidden>This is a large order &#x2014; WhatsApp may trim long text links. If the message looks cut off, tap <b>Copy order text</b> or <b>Send as a picture</b> instead.</p>
+    <p class="warn" id="waWarn" hidden>This is a large order &#x2014; WhatsApp may trim long text links. If the message looks cut off, tap <b>Copy order text</b> or <b>Send as picture</b> instead.</p>
     <a class="wa" id="send" href="https://wa.me/2349077600522" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-wa"/></svg>Send order on WhatsApp</a>
-    <button class="wa2" id="sendPic" type="button"><svg class="i"><use href="#i-image"/></svg>Send as a picture (choose ACE Surgicals in WhatsApp)</button>
-    <div class="alt"><span>Didn't open? Message <b data-wa-phone>+234 907 760 0522</b></span><button class="ghost" id="copy" type="button">Copy order text</button></div>
+    <div class="row2">
+      <button class="wa2" id="sendPic" type="button"><svg class="i"><use href="#i-image"/></svg>Send as picture</button>
+      <button class="wa2" id="copy" type="button" style="border-color:var(--line)">Copy order text</button>
+    </div>
+    <div class="alt"><span>Didn't open? Message <b data-wa-phone>+234 907 760 0522</b> on WhatsApp</span></div>
   </div>
 </aside>
 <div class="modal" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgH" hidden>
@@ -1127,7 +1139,17 @@ const PHOTOS={
     "1732":  "1732-vdrl-syphilis-rapid-test-kit.jpg",
     "1733":  "1733-xld-agar.jpg"
 };
-const fromRows=(cats,rows)=>rows.map(([id,c,n,d,p,o])=>({id,c:cats[c]||'Other items',n,d:d||'',p,oos:!!o,photo:PHOTOS[id]||""}));
+/* Turn price-list rows into items. Rows with a bad item number, name or price are dropped,
+   so nothing from the feed is ever used as HTML or as a non-number. */
+const fromRows=(cats,rows)=>{const seen=new Set(),out=[];
+  for(const r of Array.isArray(rows)?rows:[]){
+    if(!Array.isArray(r))continue;
+    const id=Number(r[0]),p=Number(r[4]),n=String(r[2]??'').trim();
+    if(!Number.isSafeInteger(id)||id<=0||seen.has(id)||!n||!Number.isFinite(p)||p<=0)continue;
+    seen.add(id);
+    out.push({id,c:String(cats[r[1]]??'Other items'),n,d:String(r[3]??''),p:Math.round(p),oos:!!r[5],photo:PHOTOS[id]||""});
+  }
+  return out};
 const BUILT_IN=fromRows(CAT_ORDER,CATALOG0.items);
 let items=[],byId=new Map(),CATS=[],priceNote=`ACE Surgicals price list of ${LIST_DATE}`;
 
@@ -1222,7 +1244,7 @@ function renderRail(){
   const counts={};items.forEach(i=>counts[i.c]=(counts[i.c]||0)+1);
   rail.innerHTML=[['All',items.length],...CATS.map(c=>[c,counts[c]])].map(([c,n])=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)} <small>${n}</small></button>`).join('');
 }
-rail.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;renderRail();renderGrid();window.scrollTo({top:0,behavior:'smooth'})});
+rail.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;rail.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderGrid();window.scrollTo({top:0,behavior:'smooth'})});
 
 /* Grid */
 const grid=document.getElementById('grid');
@@ -1238,26 +1260,41 @@ function card(it){
   <div class="body"><h3 class="name">${esc(it.n)}</h3>${it.d?`<p class="desc">${esc(it.d)}</p>`:''}
   <div class="foot"><div class="price">${fmt(it.p)}<small>per unit</small></div><div class="ctl">${ctrl(it)}</div></div></div></article>`;
 }
-function filtered(){
+function filtered(all){
   const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
-  let list=items.filter(i=>(cat==='All'||i.c===cat)&&terms.every(t=>i._s.includes(t)));
+  let list=all===true?items.slice():items.filter(i=>(cat==='All'||i.c===cat)&&terms.every(t=>i._s.includes(t)));
   if(sort==='az')list.sort((a,b)=>a.n.localeCompare(b.n));
   else if(sort==='lo')list.sort((a,b)=>a.p-b.p);
   else if(sort==='hi')list.sort((a,b)=>b.p-a.p);
   else list.sort((a,b)=>a.id-b.id);
   return list;
 }
+/* All cards are built once per price list; search, category and sort only show, hide or reorder them. */
+let cardEls=new Map(),gridOrder='',emptyEl=null;
+function buildGrid(){
+  grid.innerHTML=items.map(card).join('')+'<div class="empty" id="gridEmpty" hidden></div>';
+  cardEls=new Map([...grid.querySelectorAll('.card')].map(el=>[+el.dataset.id,el]));
+  emptyEl=document.getElementById('gridEmpty');gridOrder='';
+}
 function renderGrid(){
   const list=filtered();
   document.getElementById('count').textContent=`${list.length} item${list.length===1?'':'s'}${cat!=='All'?' in '+cat:''}${q?` matching \u201c${q}\u201d`:''}`;
-  grid.innerHTML=list.length?list.map(card).join(''):`<div class="empty"><b>No items match \u201c${esc(q)}\u201d</b>Try a shorter word, check the spelling, or choose All categories. Can't find it? Ask us on WhatsApp at ${esc(WA_DISPLAY)}.</div>`;
+  const show=new Set(list.map(i=>i.id));
+  cardEls.forEach((el,id)=>el.classList.toggle('off',!show.has(id)));
+  if(sort!==gridOrder){const frag=document.createDocumentFragment();
+    (sort==='sn'?items.slice().sort((a,b)=>a.id-b.id):filtered.call(null,true)).forEach(i=>{const el=cardEls.get(i.id);if(el)frag.appendChild(el)});
+    frag.appendChild(emptyEl);grid.appendChild(frag);gridOrder=sort}
+  emptyEl.hidden=!!list.length;
+  if(!list.length)emptyEl.innerHTML=`<b>No items match \u201c${esc(q)}\u201d</b>Try a shorter word, check the spelling, or choose All categories. Can't find it? Ask us on WhatsApp at ${esc(WA_DISPLAY)}.`;
 }
 function refreshCard(id){
-  const el=grid.querySelector(`.card[data-id="${id}"] .ctl`);if(el)el.innerHTML=ctrl(byId.get(id));
+  const el=cardEls.get(id);const c=el&&el.querySelector('.ctl');if(c)c.innerHTML=ctrl(byId.get(id));
 }
 
 /* Cart ops */
+let cartTouched=false;
 function setQty(id,n){
+  cartTouched=true;
   n=Math.max(0,Math.min(9999,Math.floor(n)||0));
   if(n)cart.set(id,n);else cart.delete(id);
   store.set('ace-cart',[...cart]);
@@ -1287,8 +1324,15 @@ document.addEventListener('change',e=>{const t=e.target;if(t.matches('.step inpu
 const drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
 let lastFocus=null;
 function restoreFocus(){if(lastFocus&&typeof lastFocus.focus==='function'&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
-function openCart(){lastFocus=document.activeElement;drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');document.getElementById('closeCart').focus()}
-function closeCart(keepFocus){const wasOn=drawer.classList.contains('on');drawer.classList.remove('on');if(document.getElementById('vModal').hidden&&document.getElementById('picModal').hidden&&document.getElementById('imgModal').hidden)scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true');if(wasOn&&!keepFocus)restoreFocus()}
+/* While the order sheet or a pop-up is open, everything behind it is inert, so keyboard and screen-reader focus can't wander off. */
+function lockPage(){
+  const modalOpen=['vModal','picModal','imgModal'].some(id=>!document.getElementById(id).hidden);
+  const drawerOpen=drawer.classList.contains('on');
+  document.querySelectorAll('body > header, body > main, body > footer, #chat, #float').forEach(el=>{el.inert=drawerOpen||modalOpen});
+  drawer.inert=!drawerOpen||modalOpen;
+}
+function openCart(){lastFocus=document.activeElement;drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');lockPage();document.getElementById('closeCart').focus()}
+function closeCart(keepFocus){const wasOn=drawer.classList.contains('on');drawer.classList.remove('on');if(document.getElementById('vModal').hidden&&document.getElementById('picModal').hidden&&document.getElementById('imgModal').hidden)scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true');lockPage();if(wasOn&&!keepFocus)restoreFocus()}
 document.getElementById('openCart').onclick=openCart;
 document.getElementById('floatBtn').onclick=openCart;
 document.getElementById('closeCart').onclick=()=>closeCart();scrim.onclick=()=>{closeModals(true);closeCart()};
@@ -1410,9 +1454,9 @@ function checkOrder(text){
     if(tm&&money(tm[1])!==total)issues.push(`Message total ${fmt(money(tm[1]))}, official total ${fmt(total)}.`);
   }
   const status=issues.length?`<div class="vstat bad">The message does not match the order placed in the app.<ul>${issues.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`
-    :(/\(No\.\s*\d+\)/.test(text)?`<div class="vstat ok">Order is genuine. Items, quantities and prices match the official price list.</div>`
-      :`<div class="vstat ok">Valid order. This is exactly what the customer ordered in the app, at official prices. If the WhatsApp text differs, go by this.</div>`);
-  out.innerHTML=`${status}<div style="overflow-x:auto"><table class="vtab"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td colspan="3">Official total</td><td class="r">${fmt(total)}</td></tr></tfoot></table></div><p class="fine" style="margin-top:8px">Prices are today's list. If prices changed after the customer ordered, a price difference here can be genuine.</p>`;
+    :(/\(No\.\s*\d+\)/.test(text)?`<div class="vstat ok">The message matches its order code. Items, quantities and prices agree with today's price list.</div>`
+      :`<div class="vstat ok">Order code is intact. Below are its items and quantities at today's prices. If the WhatsApp text differs, go by this.</div>`);
+  out.innerHTML=`${status}<div style="overflow-x:auto"><table class="vtab"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td colspan="3">Official total</td><td class="r">${fmt(total)}</td></tr></tfoot></table></div><p class="fine" style="margin-top:8px">Prices are today's list. If prices changed after the customer ordered, a price difference here can be genuine. The order code shows the message wasn't edited after it was made. It doesn't prove who made it, so confirm big orders with the customer.</p>`;
 }
 const vModal=document.getElementById('vModal'),imgModal=document.getElementById('imgModal');
 function openImg(id){
@@ -1422,13 +1466,14 @@ function openImg(id){
   const im=document.getElementById('imgFull');im.src=photoSrc(it.photo);im.alt=it.n;
   document.getElementById('imgDesc').textContent=it.d||it.c;
   document.getElementById('imgPrice').textContent=fmt(it.p)+' / unit';
-  imgModal.hidden=false;scrim.classList.add('on');document.getElementById('imgClose').focus();
+  imgModal.hidden=false;scrim.classList.add('on');lockPage();document.getElementById('imgClose').focus();
 }
-function openVerify(){lastFocus=document.activeElement;vModal.hidden=false;scrim.classList.add('on');document.getElementById('vText').focus()}
+function openVerify(){lastFocus=document.activeElement;vModal.hidden=false;scrim.classList.add('on');lockPage();document.getElementById('vText').focus()}
 function closeModals(skipFocus){
   const hadOpen=!vModal.hidden||!document.getElementById('picModal').hidden||!imgModal.hidden;
   vModal.hidden=true;document.getElementById('picModal').hidden=true;imgModal.hidden=true;
   if(!drawer.classList.contains('on'))scrim.classList.remove('on');
+  lockPage();
   if(location.hash==='#verify'||location.hash.startsWith('#order-'))history.replaceState(null,'',location.pathname+location.search);
   if(hadOpen&&!skipFocus)restoreFocus();
 }
@@ -1437,7 +1482,7 @@ document.getElementById('openVerify').onclick=openVerify;
 document.getElementById('vClose').onclick=()=>closeModals();
 document.getElementById('vGo').onclick=()=>checkOrder(document.getElementById('vText').value);
 function route(){if(location.hash==='#verify'){document.getElementById('vH').textContent='Check an order';openVerify();return}
-  const code=codeFromHash(location.hash);if(code){openVerify();document.getElementById('vH').textContent='Official order';document.getElementById('vText').value=code;checkOrder(code)}}
+  const code=codeFromHash(location.hash);if(code){openVerify();document.getElementById('vH').textContent='Order details';document.getElementById('vText').value=code;checkOrder(code)}}
 window.addEventListener('hashchange',route);
 
 
@@ -1498,7 +1543,7 @@ document.getElementById('sendPic').addEventListener('click',async()=>{
     document.getElementById('picShare').hidden=!canShare;
     document.getElementById('picHelp').innerHTML=canShare?`Tap <b>Share picture</b>, choose WhatsApp, then pick ACE Surgicals (${esc(WA_DISPLAY)}). Not in your contacts? Press and hold the picture to save it, tap <b>Open WhatsApp chat</b> and attach it there.`
       :'Save the picture (or press and hold it and choose Save), then open the WhatsApp chat with ACE Surgicals and attach it.';
-    closeCart(true);document.getElementById('picModal').hidden=false;scrim.classList.add('on');document.getElementById('picClose').focus();
+    closeCart(true);document.getElementById('picModal').hidden=false;scrim.classList.add('on');lockPage();document.getElementById('picClose').focus();
   }catch(e){toast('Could not create the picture. Use Send order on WhatsApp instead.')}
   btn.disabled=false;
 });
@@ -1510,26 +1555,49 @@ document.getElementById('picClose').onclick=()=>closeModals();
 
 let tt;function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 
-renderRail();renderGrid();renderCart();route();
+lockPage();renderRail();buildGrid();renderGrid();renderCart();route();
 
-/* Load the live price list; the built-in copy stays if it can't be reached. */
+/* Load the live price list; the built-in copy stays if it can't be reached, and customers are told so. */
+function showFeedWarn(){
+  const w=document.getElementById('feedWarn');
+  w.textContent=`Showing saved prices from ${LIST_DATE}. Live prices couldn't be loaded right now, so ACE Surgicals will confirm current prices with your order.`;
+  w.hidden=false;
+}
+function showCartNote(removed,changed){
+  const el=document.getElementById('cartNote');
+  if(!removed.length&&!changed.length){el.hidden=true;return}
+  const li=[...removed.map(x=>`${esc(x)} was removed (no longer available)`),...changed.map(x=>esc(x))];
+  el.innerHTML=`<b>Your order was updated with today's prices.</b><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul>`;
+  el.hidden=false;
+  toast(removed.length?'Your order changed: an item is no longer available':'Your order was updated with today\u2019s prices');
+}
 if(CATALOG_URL){
-  fetch(CATALOG_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(doc=>{
+  const ctl=typeof AbortController==='function'?new AbortController():null;
+  const timer=setTimeout(()=>ctl&&ctl.abort(),12000);
+  fetch(CATALOG_URL,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(doc=>{
+    clearTimeout(timer);
     const j=JSON.parse(((doc.fields||{}).json||{}).stringValue||'null');
-    if(!j||!Array.isArray(j.items)||!j.items.length||!Array.isArray(j.cats))return;
+    if(!j||!Array.isArray(j.items)||!Array.isArray(j.cats))throw 0;
     const list=fromRows(j.cats,j.items);
-    j.cats.forEach(c=>{if(!CAT_ORDER.includes(c))CAT_ORDER.push(c)});
+    if(!list.length)throw 0;
+    const before=new Map([...cart].map(([id])=>{const it=byId.get(id);return [id,it?{n:it.n+(it.d?' ('+it.d+')':''),p:it.p}:null]}));
+    j.cats.forEach(c=>{c=String(c);if(!CAT_ORDER.includes(c))CAT_ORDER.push(c)});
     setItems(list);
-    savedCart.forEach(([id,qty])=>{if(byId.has(id)&&qty>0&&!cart.has(id))cart.set(id,qty)});
-    [...cart.keys()].forEach(id=>{const it=byId.get(id);if(!it||it.oos)cart.delete(id)});
+    /* Saved items that only exist in the live list come back, but only if the customer hasn't changed the order yet. */
+    if(!cartTouched)savedCart.forEach(([id,qty])=>{const it=byId.get(id);if(it&&!it.oos&&qty>0&&!cart.has(id))cart.set(id,qty)});
+    const removed=[],changed=[];
+    before.forEach((old,id)=>{const it=byId.get(id);
+      if(!it||it.oos){cart.delete(id);removed.push(old?old.n:'No. '+id);return}
+      if(old&&old.p!==it.p)changed.push(`${it.n}: now ${fmt(it.p)} (was ${fmt(old.p)})`)});
     store.set('ace-cart',[...cart]);
     const d=j.updated?new Date(j.updated):null;const ds=d&&!isNaN(d)?d.toLocaleDateString('en-GB'):'';
     priceNote='ACE Surgicals price list'+(ds?' of '+ds:'');
     document.getElementById('listDate').textContent=ds?'updated '+ds:'always up to date';
     document.getElementById('listDate2').textContent=(ds?ds+' ':'current ')+'price list';
-    renderRail();renderGrid();renderCart();
+    document.getElementById('feedWarn').hidden=true;
+    renderRail();buildGrid();renderGrid();renderCart();showCartNote(removed,changed);
     if(!vModal.hidden&&document.getElementById('vText').value.trim())checkOrder(document.getElementById('vText').value);
-  }).catch(()=>{});
+  }).catch(()=>{clearTimeout(timer);showFeedWarn()});
 }
 </script>
 
