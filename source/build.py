@@ -71,25 +71,29 @@ def read_xlsx(path):
         out.append(item)
     return out or None
 
-xlsx_path = os.path.join(ROOT, 'ACE_Surgicals_Products.xlsx')
-json_path = os.path.join(H, 'products.json')
-if os.path.exists(xlsx_path):
-    d = read_xlsx(xlsx_path)
-    if d:
-        with open(json_path, 'w', encoding='utf-8') as f:
-            json.dump(d, f, indent=2, ensure_ascii=False)
-            f.write('\n')
-else:
-    d = json.load(open(json_path, encoding='utf-8'))
+# Built-in copy of the price list (used when the live list can't be reached).
+# source/catalog.json is a snapshot of what ACE Quote Desk publishes from GOODS PRICE LIST (selling prices only).
+# To refresh it: python3 source/build.py --refresh   (downloads the live list first)
+import sys, datetime, urllib.request
+CATALOG_URL = 'https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/catalog/public'
+cat_path = os.path.join(H, 'catalog.json')
+if '--refresh' in sys.argv:
+    doc = json.load(urllib.request.urlopen(CATALOG_URL, timeout=30))
+    live = json.loads(doc['fields']['json']['stringValue'])
+    with open(cat_path, 'w', encoding='utf-8') as f:
+        json.dump(live, f, ensure_ascii=False)
+cat = json.load(open(cat_path, encoding='utf-8'))
+CATS = cat['cats']
+photos = {int(k): v for k, v in json.load(open(os.path.join(H, 'photos.json'), encoding='utf-8')).items()}
+data = cat['items']
+d = data
+try:
+    list_date = datetime.datetime.fromisoformat(cat['updated'].replace('Z', '+00:00')).strftime('%d/%m/%Y')
+except Exception:
+    list_date = datetime.date.today().strftime('%d/%m/%Y')
 
 s = open(os.path.join(H, 'template.html'), encoding='utf-8').read()
 s = s.replace('<symbol id="i-search"', '<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></symbol>\n<symbol id="i-search"', 1)
-
-CATS = ["Ward Equipment","General Medical Equipment","Maternity & Gynecology","Surgical & Theatre","Surgical Instrument","Radiology & Imaging","Laboratory & Diagnostics","Ophthalmology","Dental & ENT","Apparel & Linens","Consumables & Supplies","Physiotherapy","Models & Charts","Laboratory Glassware","Reagents and Chemicals"]
-for i in d:
-    if i['c'] not in CATS:
-        CATS.append(i['c'])
-data = [[i['id'], CATS.index(i['c']), i['n'], i['d'], i['p']] + ([i['photo']] if i.get('photo') else []) for i in d]
 
 logo_jpg = os.path.join(H, 'logo.jpg')
 logo_webp = os.path.join(H, 'logo.webp')
@@ -98,7 +102,7 @@ if os.path.exists(logo_jpg):
 else:
     logo = 'data:image/webp;base64,' + base64.b64encode(open(logo_webp, 'rb').read()).decode()
 
-s = s.replace('__CATS__', json.dumps(CATS, ensure_ascii=True, separators=(',',':'))).replace('__DATA__', json.dumps(data, ensure_ascii=True, separators=(',',':'))).replace('__LOGO__', logo)
+s = s.replace('__CATALOG__', open(cat_path, encoding='utf-8').read().strip()).replace('__PHOTOS__', open(os.path.join(H, 'photos.json'), encoding='utf-8').read().strip()).replace('__LOGO__', logo)
 
 # make the whole file pure ASCII so no device can mis-read the encoding
 def js_esc(t):

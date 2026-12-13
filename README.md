@@ -2,16 +2,15 @@
 
 A lightweight catalogue app for ACE Surgicals Ltd (RC 7117725, Kano) with search, category filters, a cart and WhatsApp checkout.
 
-Customers browse 500+ medical, surgical and laboratory items with prices per unit, build an order and send it straight to the sales team on WhatsApp at **+234 907 760 0522**.
+Customers browse 700+ medical, surgical and laboratory items with prices per unit, build an order and send it straight to the sales team on WhatsApp at **+234 907 760 0522**.
 
 ## What's in this repository
 
 | File / folder | What it is |
 |---|---|
 | `index.html` | The app. One self-contained file: open it in a browser or host it on any website. |
-| `ACE_Surgicals_Products.xlsx` | Editable product list (No, Category, Product, Description, Price, Photo, Show). |
-| `photos/` | Put product pictures here and type the file name in the sheet's Photo column. |
-| `source/` | Files used to rebuild `index.html` (template, product data, logo, build script). |
+| `photos/` | Product pictures, linked to item numbers in `source/photos.json`. |
+| `source/` | Files used to rebuild `index.html` (template, built-in price list `catalog.json`, `photos.json`, logo, build scripts). |
 
 ## Features
 
@@ -23,30 +22,30 @@ Customers browse 500+ medical, surgical and laboratory items with prices per uni
 - **Order code and "View official order" link** on every order, so staff can see the true order at official prices even if the WhatsApp text was edited
 - **Staff: check an order** (footer link, or add `#verify` to the address): paste a WhatsApp order to check it against the price list
 
-## Updating prices, names and items
+## Where the prices come from
 
-### Option A: live Google Sheet (recommended)
+There is one price list for everything: **GOODS PRICE LIST in QUOTES.xlsx**, kept through ACE Quote Desk on the office PC.
 
-1. Upload `ACE_Surgicals_Products.xlsx` to Google Drive and open it with Google Sheets.
-2. **File → Share → Publish to web**, choose the **Products** sheet and **Comma-separated values (.csv)**, then copy the link.
-3. In `index.html`, paste the link between the quotes in `const SHEET_CSV_URL="";` near the top of the script.
+- ACE Quote Desk publishes a public copy of it (item number, category, product, description, selling price, stock) to the ACE cloud whenever the price list changes. Costs, sources and quotes never leave the PC.
+- This app reads that public copy when it opens, so price changes show here within a minute or two.
+- If the public copy can't be reached, the app uses its built-in copy (`source/catalog.json`).
 
-After that, edits in the sheet show in the app within a few minutes:
-- **Change a price or name:** edit the cell.
-- **Add an item:** add a row with a new number.
-- **Hide an item:** set Show to `No`.
+To change what customers see, change GOODS PRICE LIST (in Excel or in ACE Quote Desk):
 
-If the sheet can't be reached, the app uses its built-in list.
+- **Price:** change the cost. The selling price shown here is cost + 25%, the same as column E.
+- **Hide an item:** set its **Online** column to `No`.
+- **Out of stock:** set **Online** to `Out of stock`. The item still shows, but customers can't add it to an order; the button asks you on WhatsApp instead.
+- **New item:** add it in ACE Quote Desk (it gets the next item code automatically). An item without an item code doesn't show here.
 
-### Option B: rebuild the built-in list
+Item numbers on the cards (No. 1001, No. 1002 ...) are the item codes in the price list without "ACE-" (No. 1031 = ACE-1031). They never change, so order codes stay valid.
 
-Edit `ACE_Surgicals_Products.xlsx`, then run `python3 source/build.py` (or on Windows without Python, `powershell -ExecutionPolicy Bypass -File source/build.ps1`). Both scripts read `ACE_Surgicals_Products.xlsx` directly, keep `source/products.json` in sync automatically, and regenerate `index.html`.
+### Refresh the built-in copy (optional)
+
+`python3 source/build.py --refresh` (or on Windows: `powershell -ExecutionPolicy Bypass -File source/build.ps1 -Refresh`) downloads the live list into `source/catalog.json` and rebuilds `index.html`. Do this now and then, or after adding photos.
 
 ## Photos
 
-Put each item's picture in the Photo column of the sheet, either as:
-- a full web link (`https://...`), or
-- a file name in the `photos/` folder (`hospital-bed.jpg`).
+Photos live in the `photos/` folder. `source/photos.json` links each item number to its photo, for example `"1031": "016-air-purifier.jpg"`. To add one: put the picture in `photos/`, add a line to `photos.json`, then rebuild (see above).
 
 Square or 4:3 pictures on a white background look best. Items without a photo show an illustration.
 
@@ -56,7 +55,7 @@ Near the top of the script in `index.html`:
 
 | Setting | Purpose |
 |---|---|
-| `SHEET_CSV_URL` | Google Sheets CSV link for the live product list |
+| `CATALOG_URL` | The public price list published by ACE Quote Desk |
 | `PHOTO_FOLDER` | Folder for photo file names (default `photos/`) |
 | `WA_NUMBER` | WhatsApp number orders go to (`2349077600522`) |
 | `APP_URL` | Address used in "View official order" links; leave empty to use the address the app is opened from |

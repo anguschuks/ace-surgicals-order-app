@@ -1,10 +1,10 @@
 <title>ACE Surgicals Order Desk</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="description" content="Browse 500+ medical, surgical and laboratory items with unit prices from ACE Surgicals Ltd (Kano) and send your order straight on WhatsApp.">
+<meta name="description" content="Browse 700+ medical, surgical and laboratory items with unit prices from ACE Surgicals Ltd (Kano) and send your order straight on WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ACE Surgicals – Medical Items Price List &amp; Order Desk">
-<meta property="og:description" content="Browse 500+ medical, surgical and laboratory items with unit prices and send your order straight to ACE Surgicals on WhatsApp.">
+<meta property="og:description" content="Browse 700+ medical, surgical and laboratory items with unit prices and send your order straight to ACE Surgicals on WhatsApp.">
 <meta property="og:image" content="https://anguschuks.github.io/ace-surgicals-order-app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071266'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%230398F5' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -363,17 +363,19 @@ footer a{color:#fff}
 
 <script>
 /* ================= SETTINGS ================= */
-/* Live product list: paste your Google Sheets "Publish to web" CSV link between the quotes.
-   Leave it empty to use the built-in list below. */
-const SHEET_CSV_URL="";
-/* Folder (next to this file on your website) holding photos named in the sheet's Photo column. */
+/* Live price list, published by ACE Quote Desk from GOODS PRICE LIST in QUOTES.xlsx (selling prices only).
+   If it can't be reached, the built-in copy below is used. */
+const CATALOG_URL="https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/catalog/public";
+/* Folder (next to this file on your website) holding product photos (see source/photos.json). */
 const PHOTO_FOLDER="photos/";
 const WA_NUMBER="2349077600522";
 const WA_DISPLAY="+234 907 760 0522";
 /* Web address of this app, used for the "View official order" link in WhatsApp messages.
    Leave empty to use the address the app is opened from. */
 const APP_URL="";
-const LIST_DATE="29/10/2026";
+/* Built-in copy of the price list (source/catalog.json), used until the live list loads. */
+const CATALOG0=__CATALOG__;
+const LIST_DATE=(d=>isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear())(new Date(CATALOG0.updated));
 /* ============================================ */
 
 document.querySelectorAll('[data-wa-phone]').forEach(el=>el.textContent=WA_DISPLAY);
@@ -381,8 +383,11 @@ document.querySelectorAll('[data-wa-chat]').forEach(el=>el.href=`https://wa.me/$
 document.getElementById('listDate').textContent=`updated ${LIST_DATE}`;
 document.getElementById('listDate2').textContent=`${LIST_DATE} price list`;
 
-const CAT_ORDER=__CATS__;
-const BUILT_IN=__DATA__.map(([id,c,n,d,p,ph])=>({id,c:CAT_ORDER[c],n,d,p,photo:ph||""}));
+const CAT_ORDER=CATALOG0.cats.slice();
+/* Photos by item number (ACE-1031 -> 1031). */
+const PHOTOS=__PHOTOS__;
+const fromRows=(cats,rows)=>rows.map(([id,c,n,d,p,o])=>({id,c:cats[c]||'Other items',n,d:d||'',p,oos:!!o,photo:PHOTOS[id]||""}));
+const BUILT_IN=fromRows(CAT_ORDER,CATALOG0.items);
 let items=[],byId=new Map(),CATS=[],priceNote=`ACE Surgicals price list of ${LIST_DATE}`;
 
 const RULES=[
@@ -435,11 +440,11 @@ const RULES=[
  [/stool|chair/,'chair'],[/bedpan|urine can|specimen|container|bottle|iodine|spirit|h2o/,'bottle'],
  [/stethoscope/,'steth']
 ];
-const CAT_ICON={"Ward Equipment":"bed","General Medical Equipment":"device","Maternity & Gynecology":"baby","Surgical & Theatre":"table","Surgical Instrument":"forceps","Radiology & Imaging":"xray","Laboratory & Diagnostics":"micro","Ophthalmology":"eye","Dental & ENT":"tooth","Apparel & Linens":"gown","Consumables & Supplies":"syringe","Physiotherapy":"brace","Models & Charts":"bone","Laboratory Glassware":"beaker","Reagents and Chemicals":"bottle"};
+const CAT_ICON={"Ward Equipment":"bed","General Medical Equipment":"device","Maternity & Gynaecology":"baby","Surgical & Theatre":"table","Surgical Instruments":"forceps","Radiology & Imaging":"xray","Laboratory & Diagnostics":"micro","Ophthalmology":"eye","Dental & ENT":"tooth","Apparel & Linens":"gown","Consumables & Supplies":"syringe","Physiotherapy":"brace","Models & Charts":"bone","Laboratory Glassware":"beaker","Reagents & Chemicals":"bottle","Hospital Furniture & Office":"cabinet"};
 function iconFor(it){
   const s=(it.n+' '+it.d).toLowerCase();
   if(/stethoscope/.test(s))return 'steth';
-  if(it.c==="Reagents and Chemicals"&&!/slide|tips/.test(s))return 'bottle';
+  if(it.c==="Reagents & Chemicals"&&!/slide|tips/.test(s))return 'bottle';
   for(const [re,ic] of RULES) if(re.test(s)) return ic;
   return CAT_ICON[it.c]||'plus';
 }
@@ -455,30 +460,6 @@ function photoSrc(p){
   if(/^https?:\/\//i.test(p))return p;
   if(/^(javascript|data|vbscript):/i.test(p)||p.includes('..')||p.startsWith('//'))return '';
   return p.startsWith('/')?p:PHOTO_FOLDER+p;
-}
-function parseCSV(t){const rows=[];let r=[],f='',q=false;
-  for(let i=0;i<t.length;i++){const c=t[i];
-    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-    else if(c==='"')q=true;else if(c===','){r.push(f);f=''}
-    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}
-    else f+=c}
-  if(f||r.length){r.push(f);rows.push(r)}return rows}
-function parsePrice(t){const n=parseFloat(String(t||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?Math.round(n):0}
-function fromSheet(text){
-  const rows=parseCSV(text);if(rows.length<2)return null;
-  const h=rows[0].map(x=>x.trim().toLowerCase());
-  const col=k=>h.findIndex(x=>x.startsWith(k));
-  const ci={no:col('no'),c:col('category'),n:col('product'),d:col('description'),p:col('price'),ph:col('photo'),sh:col('show')};
-  if(ci.no<0||ci.n<0||ci.p<0)return null;
-  const out=[];
-  for(const r of rows.slice(1)){
-    const g=k=>ci[k]>=0?(r[ci[k]]||'').trim():'';
-    const id=parseInt(g('no'),10),p=parsePrice(g('p'));
-    if(!id||!g('n')||!p)continue;
-    if(/^(no|n|hide|hidden|false|0)$/i.test(g('sh')))continue;
-    out.push({id,c:g('c')||'Other Items',n:g('n'),d:g('d'),p,photo:g('ph')});
-  }
-  return out.length?out:null;
 }
 let cat='All';
 setItems(BUILT_IN);
@@ -505,6 +486,7 @@ rail.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return
 /* Grid */
 const grid=document.getElementById('grid');
 function ctrl(it){
+  if(it.oos)return `<a class="add" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ACE Surgicals, when will '+it.n+(it.d?' ('+it.d+')':'')+' (No. '+it.id+') be back in stock?')}" target="_blank" rel="noopener noreferrer" style="opacity:.85;text-decoration:none">Out of stock · ask</a>`;
   const qn=cart.get(it.id);
   return qn?`<div class="step"><button data-a="dec" data-id="${it.id}" aria-label="Fewer">−</button><input type="number" min="0" inputmode="numeric" value="${qn}" data-id="${it.id}" id="qty-${it.id}" aria-label="Quantity of ${esc(it.n)}"><button data-a="inc" data-id="${it.id}" aria-label="More">+</button></div>`
            :`<button class="add" data-a="add" data-id="${it.id}">${ico('cart')} Add</button>`;
@@ -544,6 +526,7 @@ document.addEventListener('click',e=>{
   const z=e.target.closest('[data-zoom]');if(z){openImg(+z.dataset.zoom);return}
   const b=e.target.closest('[data-a]');if(!b)return;
   const id=+b.dataset.id,cur=cart.get(id)||0;
+  if(byId.get(id)&&byId.get(id).oos&&b.dataset.a!=='rm'&&b.dataset.a!=='dec')return;
   if(b.dataset.a==='add'){setQty(id,1);toast(`Added ${byId.get(id).n}`)}
   else if(b.dataset.a==='inc')setQty(id,cur+1);
   else if(b.dataset.a==='dec')setQty(id,cur-1);
@@ -788,17 +771,21 @@ let tt;function toast(s){const t=document.getElementById('toast');t.textContent=
 
 renderRail();renderGrid();renderCart();route();
 
-/* Load the live sheet when a link is set; the built-in list stays if it can't be reached. */
-if(SHEET_CSV_URL){
-  fetch(SHEET_CSV_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
-    const list=fromSheet(t);if(!list)return;
+/* Load the live price list; the built-in copy stays if it can't be reached. */
+if(CATALOG_URL){
+  fetch(CATALOG_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(doc=>{
+    const j=JSON.parse(((doc.fields||{}).json||{}).stringValue||'null');
+    if(!j||!Array.isArray(j.items)||!j.items.length||!Array.isArray(j.cats))return;
+    const list=fromRows(j.cats,j.items);
+    j.cats.forEach(c=>{if(!CAT_ORDER.includes(c))CAT_ORDER.push(c)});
     setItems(list);
     savedCart.forEach(([id,qty])=>{if(byId.has(id)&&qty>0&&!cart.has(id))cart.set(id,qty)});
-    [...cart.keys()].forEach(id=>{if(!byId.has(id))cart.delete(id)});
+    [...cart.keys()].forEach(id=>{const it=byId.get(id);if(!it||it.oos)cart.delete(id)});
     store.set('ace-cart',[...cart]);
-    priceNote='current ACE Surgicals price list';
-    document.getElementById('listDate').textContent='always up to date';
-    document.getElementById('listDate2').textContent='current price list';
+    const d=j.updated?new Date(j.updated):null;const ds=d&&!isNaN(d)?d.toLocaleDateString('en-GB'):'';
+    priceNote='ACE Surgicals price list'+(ds?' of '+ds:'');
+    document.getElementById('listDate').textContent=ds?'updated '+ds:'always up to date';
+    document.getElementById('listDate2').textContent=(ds?ds+' ':'current ')+'price list';
     renderRail();renderGrid();renderCart();
     if(!vModal.hidden&&document.getElementById('vText').value.trim())checkOrder(document.getElementById('vText').value);
   }).catch(()=>{});
