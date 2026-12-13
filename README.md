@@ -67,7 +67,7 @@ Near the top of the script in `index.html`:
 
 ## Hosting
 
-The app is live at **https://ace-surgicals.netlify.app**, hosted on Netlify (project `ace-surgicals`).
+The app is live at **https://ace-surgicals-order-desk.netlify.app**, hosted on Netlify (project `ace-surgicals-order-desk`).
 
 - Netlify is linked to this repository: every push to `main` is published automatically within a minute or two. `netlify.toml` tells it there's no build step and adds security headers.
 - To undo a bad change, revert the commit on GitHub; Netlify publishes the fix.
