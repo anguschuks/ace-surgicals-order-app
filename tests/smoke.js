@@ -74,6 +74,42 @@ let fails=0;const ok=(cond,msg)=>{console.log((cond?'PASS ':'FAIL ')+msg);if(!co
   ok(ms<25,`search redraw is fast (${ms.toFixed(1)} ms)`);
   await p.close();
 
+  // 7. Order is saved to the Quote Desk once, with the right fields (write is captured here, never sent)
+  const posts=[];
+  p=await page(r=>{if(r.request().method()==='POST'){posts.push(r.request().postDataJSON());return r.fulfill({status:200,body:'{}'})}return live()(r)});
+  await p.reload();await p.waitForTimeout(500);
+  await p.click(`.card[data-id="${A}"] .add`);await p.click(`.card[data-id="${B}"] .add`);await p.click('#openCart');
+  await p.evaluate(()=>recordOrderInQuoteDesk());ok(posts.length===0,'no order saved before name and phone are filled');
+  await p.fill('#cname','Test Customer');await p.fill('#cphone','08031234567');
+  await p.evaluate(()=>{recordOrderInQuoteDesk();recordOrderInQuoteDesk()});await p.waitForTimeout(300);
+  const f=posts[0]&&posts[0].fields;
+  ok(posts.length===1&&f&&f.status.stringValue==='new'&&f.source.stringValue==='order-desk'&&f.phone.stringValue==='08031234567'
+     &&f.items.arrayValue.values.length===2&&/Order code: ACE-/.test(f.notes.stringValue),'order saved once with status, items and order code');
+  ok(await p.evaluate(()=>!!document.querySelector('#orderMeta .privacy')),'customer is told their details are saved');
+
+  // 8. Toasts never cover the order sheet's buttons
+  await p.evaluate(()=>toast('test'));
+  ok(await p.evaluate(()=>{const t=document.getElementById('toast').getBoundingClientRect(),s=document.getElementById('send').getBoundingClientRect();return t.bottom<s.top||t.top>s.bottom}),'toast stays clear of the send button');
+  await p.close();
+
+  // 9. Photo overrides from the Quote Desk replace a card photo
+  const px='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  p=await page(r=>{const u=r.request().url();if(u.includes('catalog_photos/'))return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({fields:{dataUrl:{stringValue:px}}})});
+    return live(c=>{c.photoOv={[A]:'v2',[B]:'none'}})(r)});
+  await p.reload();await p.waitForTimeout(900);
+  ok(await p.evaluate(a=>{const i=document.querySelector(`.card[data-id="${a}"] .pic img`);return !!i&&i.src.startsWith('data:image/png')},A),'photo override is shown on the card');
+  ok(await p.evaluate(b=>!document.querySelector(`.card[data-id="${b}"] .pic img`),B),'"none" override removes the photo');
+  await p.close();
+
+  // 10. Search copes with everyday words and small typos
+  p=await page(live());await p.reload();await p.waitForTimeout(500);
+  const count=async s=>{await p.fill('#q',s);await p.waitForTimeout(250);return p.locator('.card:not(.off)').count()};
+  const oxy=await count('oxygen'),typo=await count('oxgen');ok(typo>0&&typo<=oxy+5,`typo "oxgen" finds oxygen items (${typo})`);
+  const bp=await count('bp machine');ok(bp>0&&bp<20,`"bp machine" finds blood pressure items (${bp})`);
+  ok(await count('gloves')>0&&await count('sugar machine')>0,'plurals and everyday words match');
+  ok(await count('zzzzqqq')===0,'nonsense still shows "no items"');
+  await p.close();
+
   ok(errors.length===0,'no script errors'+(errors.length?': '+errors.join(' | '):''));
   await b.close();srv.close();
   console.log(fails?`\n${fails} check(s) failed`:'\nAll checks passed');process.exit(fails?1:0);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ACE Surgicals Order Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Browse 700+ medical, surgical and laboratory items with unit prices from ACE Surgicals Ltd (Kano) and send your order straight on WhatsApp.">
 <meta property="og:type" content="website">
@@ -13,15 +13,27 @@
 <meta property="og:image" content="https://ace-surgicals-order-desk.netlify.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071266'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%230398F5' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<link rel="preload" href="fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#071266">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
+/* Fonts are self-hosted (fonts/, SIL Open Font License) so the page doesn't wait on Google's servers. */
+@font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:500 900;font-stretch:75% 100%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:"Archivo";src:url(fonts/archivo-naira.woff2) format("woff2");font-weight:500 900;font-stretch:75% 100%;font-display:swap;unicode-range:U+20A6}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/plex-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/plex-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/plex-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/plex-400-naira.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+20A6}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/plex-500-naira.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+20A6}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/plex-600-naira.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+20A6}
 /* Layout: sticky brand bar + category rail over a dense product grid; order drawer slides from the right (bottom sheet on phones). */
 :root{
   --navy:#071266; --sky:#0398F5; --sky-soft:#E3F2FE; --sky-ink:#0270B8;
   --bg:#FFFFFF; --field:#F4F7FC; --surface:#FFFFFF; --fg:#0B1440; --muted:#5A6488; --line:#DCE3F0;
-  --tile:#EAF3FD; --tile-ink:#071266; --wa:#1DA851; --wa-ink:#FFFFFF; --danger:#C62828;
+  --tile:#EAF3FD; --tile-ink:#071266; --wa:#15803D; --wa-ink:#FFFFFF; --danger:#C62828;
   --shadow:0 1px 2px rgba(7,18,102,.06),0 6px 24px rgba(7,18,102,.07);
   color-scheme:light;
   --f-display:"Archivo","Arial Narrow",Arial,sans-serif;
@@ -49,14 +61,15 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--muted)}
 .search input{width:100%;height:44px;border:1.5px solid var(--line);background:var(--field);border-radius:12px;padding:0 38px 0 40px;font-size:15px}
 .search input::-webkit-search-cancel-button{display:none}
+.search input:placeholder-shown{padding-right:10px}
 .search input:focus{border-color:var(--sky);outline:none;background:var(--surface)}
 .search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:32px;height:32px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:18px;display:grid;place-items:center}
 .cartbtn{flex:none;position:relative;height:44px;border:0;border-radius:12px;background:var(--navy);color:var(--surface);display:flex;align-items:center;gap:8px;padding:0 14px;cursor:pointer;font-weight:600}
 .cartbtn svg{font-size:20px}
-.badge{min-width:22px;height:22px;border-radius:11px;background:var(--sky);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px;font-variant-numeric:tabular-nums}
+.badge{min-width:22px;height:22px;border-radius:11px;background:var(--sky-ink);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px;font-variant-numeric:tabular-nums}
 .rail{display:flex;gap:8px;overflow-x:auto;padding-block:0 10px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.chip{flex:none;min-height:38px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .chip small{color:var(--muted);font-variant-numeric:tabular-nums}
 .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--surface)}
 .chip[aria-pressed="true"] small{color:inherit;opacity:.75}
@@ -68,7 +81,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .intro p{margin:6px 0 0;color:var(--muted);max-width:60ch}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tools label{font-size:13px;color:var(--muted)}
-.tools select{height:38px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:0 10px}
+.tools select{height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:0 10px}
 .count{font-size:13px;color:var(--muted);padding-block:8px 12px;font-variant-numeric:tabular-nums}
 
 /* Grid */
@@ -79,19 +92,19 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .pic.hasimg{cursor:zoom-in}
 .pic.hasimg>svg{display:none}
-.sn{position:absolute;left:10px;top:10px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--sky-ink);background:var(--surface);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
-.cat{position:absolute;right:10px;bottom:10px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.sn{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--sky-ink);background:var(--surface);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.cat{position:absolute;right:10px;bottom:10px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted)}
 .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
 .name{font-family:var(--f-display);font-stretch:92%;font-weight:700;font-size:16.5px;line-height:1.2;margin:0;color:var(--fg)}
 .desc{font-size:13.5px;color:var(--muted);margin:0}
 .foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .price{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
-.price small{font-family:var(--f-body);font-weight:500;font-size:11px;color:var(--muted);display:block;letter-spacing:.02em}
-.add{height:38px;border:0;border-radius:10px;background:var(--sky);color:#fff;font-weight:600;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.price small{font-family:var(--f-body);font-weight:500;font-size:12.5px;color:var(--muted);display:block;letter-spacing:.02em}
+.add{height:40px;border:0;border-radius:10px;background:var(--sky-ink);color:#fff;font-weight:600;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .add:hover{filter:brightness(.95)}
-.oos{height:38px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--muted);font-weight:600;font-size:13px;padding:0 12px;display:flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.oos{height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--muted);font-weight:600;font-size:13px;padding:0 12px;display:flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
 .oos:hover{border-color:var(--sky);color:var(--navy)}
-.step{display:flex;align-items:center;border:1.5px solid var(--sky);border-radius:10px;height:38px;overflow:hidden}
+.step{display:flex;align-items:center;border:1.5px solid var(--sky);border-radius:10px;height:40px;overflow:hidden}
 .step button{width:34px;height:100%;border:0;background:var(--sky-soft);color:var(--sky-ink);font-size:18px;font-weight:600;cursor:pointer}
 .step input{width:40px;height:100%;border:0;text-align:center;background:var(--surface);font-weight:600;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -101,7 +114,10 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 /* Floating order bar (phones and desktop) */
 .chat{position:fixed;z-index:16;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 12px;border-radius:24px;background:var(--wa);color:var(--wa-ink);text-decoration:none;font-weight:600;box-shadow:var(--shadow)}
 .chat svg{font-size:26px;stroke:none;fill:currentColor}
-@media (max-width:600px){.chat span{display:none}.chat{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}}
+@media (max-width:600px){.chat span{display:none}.chat{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;transition:transform .2s ease,opacity .2s}.chat.away{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}.chat.away:focus-visible{transform:none;opacity:1}}
+.introchat{display:none;align-items:center;gap:6px;min-height:44px;margin-top:4px;color:var(--wa);font-weight:600;text-decoration:none}
+.introchat svg{font-size:20px;stroke:none;fill:currentColor}
+@media (max-width:600px){.introchat{display:inline-flex}}
 .float{position:fixed;left:0;right:0;bottom:0;z-index:15;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-top:12px;pointer-events:none}
 .float .wrap{display:flex;justify-content:flex-end;padding-left:76px}
 .float button{pointer-events:auto;display:flex;align-items:center;gap:12px;border:0;border-radius:14px;background:var(--navy);color:var(--surface);padding:12px 14px;box-shadow:var(--shadow);cursor:pointer;font-weight:600;max-width:100%}
@@ -156,6 +172,7 @@ legend{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight
 .alt b{color:var(--fg);user-select:all;font-variant-numeric:tabular-nums}
 .ghost{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 10px;cursor:pointer;font-size:12.5px;font-weight:600}
 .err{color:var(--danger);font-size:13px;margin:0}
+.privacy{margin:12px 0 0}
 .err:empty{display:none}
 .note{margin:10px 0 0}
 .note ul{margin:4px 0 0;padding-left:18px}
@@ -172,7 +189,7 @@ footer{background:var(--navy);color:#fff}
 footer .wrap{padding-block:28px 120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;font-size:14px}
 footer h3{margin:0 0 6px;font-family:var(--f-display);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:#7CC8FF}
 footer p{margin:2px 0;color:#D7DEF8}
-footer a{color:#fff}
+footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
 .wa2{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;border:1.5px solid var(--wa);background:var(--surface);color:var(--fg);font-weight:600;font-size:15px;cursor:pointer}
 .wa2 svg{font-size:20px}
 .modal{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));background:var(--surface);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
@@ -190,10 +207,12 @@ footer a{color:#fff}
 .vtab th,.vtab td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .vtab td.r,.vtab th.r{text-align:right;white-space:nowrap}
 .vtab tfoot td{font-weight:700;border-bottom:0}
-.staff{font-size:12px;color:#AFC0F0;cursor:pointer;background:none;border:0;padding:0;text-decoration:underline}
+.staff{font-size:13px;color:#AFC0F0;cursor:pointer;background:none;border:0;padding:0;min-height:44px;text-decoration:underline}
 .nojs{max-width:640px;margin:40px auto;padding:20px;border:2px solid #0398F5;border-radius:12px;font-size:16px;color:#0B1440;background:#fff}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500;opacity:0;transition:.2s;z-index:60;pointer-events:none;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.scrim.on~.toast{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-20px)}
+.scrim.on~.toast.on{transform:translateX(-50%)}
 @media (max-width:720px){.brand-txt{display:none}.cartbtn .lbl{display:none}.logo img{height:38px}}
 @media (max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic svg{font-size:52px}.name{font-size:15px}.body{padding:10px}.foot{flex-direction:column;align-items:stretch}.add,.step{justify-content:center}.step input{flex:1}.price{font-size:16px}.cat{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -278,19 +297,20 @@ footer a{color:#fff}
         <input id="q" type="search" placeholder="Search bed, autoclave, forceps&#x2026;" autocomplete="off" aria-label="Search products">
         <button class="clr" id="qclr" aria-label="Clear search" hidden>&#xd7;</button>
       </div>
-      <button class="cartbtn" id="openCart" aria-label="Open order"><svg class="i"><use href="#i-cart"/></svg><span class="lbl">Order</span><span class="badge" id="badge">0</span></button>
+      <button class="cartbtn" id="openCart" aria-label="Order: 0 items"><svg class="i"><use href="#i-cart"/></svg><span class="lbl">Order</span><span class="badge" id="badge">0</span></button>
     </div>
     <nav class="rail" id="rail" aria-label="Categories"></nav>
   </div></div>
 </header>
 
-<noscript><div class="gut"><div class="nojs"><b>This price list needs to be opened in a web browser.</b><br>Open it in Chrome or Safari, or visit acesurgicalsltd.com. If you opened it from WhatsApp or the Files app, tap Share and choose "Open in Safari" or "Open with Chrome".</div></div></noscript>
+<noscript><div class="gut"><div class="nojs"><b>This price list needs to be opened in a web browser.</b><br>Open it in Chrome or Safari. If you opened it from WhatsApp or the Files app, tap Share and choose "Open in Safari" or "Open with Chrome".</div></div></noscript>
 <main class="gut" id="top">
   <div class="wrap">
     <section class="intro">
       <div>
         <h1>Medical Items <em>Price List</em></h1>
         <p>Find what you need, add it to your order and send it straight to our sales desk on WhatsApp. Prices are per unit, <span id="listDate">updated 29/10/2026</span>.</p>
+        <a class="introchat" data-wa-chat href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-wa"/></svg>Need help? Chat with us on WhatsApp</a>
       </div>
       <div class="tools">
         <label for="sort">Sort</label>
@@ -312,11 +332,11 @@ footer a{color:#fff}
   <div class="wrap">
     <div><h3>Ace Surgicals Ltd</h3><p>Medical, surgical, laboratory and hospital equipment.</p><p>RC 7117725</p></div>
     <div><h3>Visit</h3><p>15/16 Post Office Rd, Fagge, Kano, Nigeria</p></div>
-    <div><h3>Contact</h3><p>Phone &amp; WhatsApp: <b data-wa-phone>+234 907 760 0522</b></p><p><a data-wa-chat href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp</a></p><p>acesurgicalsltd@gmail.com</p><p><a href="https://acesurgicalsltd.com" target="_blank" rel="noopener noreferrer">acesurgicalsltd.com</a></p><p><button class="staff" id="openVerify" type="button">Staff: check an order</button></p></div>
+    <div><h3>Contact</h3><p>Phone &amp; WhatsApp: <b data-wa-phone>+234 907 760 0522</b></p><p><a data-wa-chat href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp</a></p><p>acesurgicalsltd@gmail.com</p><p><button class="staff" id="openVerify" type="button">Staff: check an order</button></p></div>
   </div>
 </footer>
 
-<a class="chat" id="chat" data-wa-chat href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener noreferrer" aria-label="Chat with ACE Surgicals on WhatsApp"><svg class="i"><use href="#i-wa"/></svg><span>Chat with us</span></a>
+<a class="chat away" id="chat" data-wa-chat href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener noreferrer" aria-label="Chat with ACE Surgicals on WhatsApp"><svg class="i"><use href="#i-wa"/></svg><span>Chat with us</span></a>
 <div class="float" id="float" hidden><div class="gut"><div class="wrap">
   <button id="floatBtn"><svg class="i" style="font-size:20px"><use href="#i-cart"/></svg><span id="floatN">0 items</span><span class="t" id="floatT">&#x20a6;0</span><span>Review order &#x2192;</span></button>
 </div></div></div>
@@ -342,6 +362,7 @@ footer a{color:#fff}
           <div class="f"><label for="cnote">Note for the sales team</label><textarea id="cnote" placeholder="Preferred brand, delivery date, installation&#x2026;"></textarea></div>
         </fieldset>
       </form>
+      <p class="fine privacy">When you send your order, your name, phone, order and the details above are saved by ACE Surgicals so our sales team can follow up. They are also remembered on this phone so you don't have to type them again; tap <b>Clear saved details</b> to remove them.</p>
     </div>
   </div>
   <div class="df" id="df">
@@ -371,7 +392,7 @@ footer a{color:#fff}
       <button class="wa" id="picShare" type="button"><svg class="i"><use href="#i-wa"/></svg>Share picture</button>
       <button class="ghostbtn" id="picCopy" type="button">Copy picture</button>
       <a class="ghostbtn" id="picSave" href="#" download="ACE-order.png">Save picture</a>
-      <a class="ghostbtn" id="picChat" href="https://wa.me/2349077600522" target="_blank" rel="noopener noreferrer">Open WhatsApp chat with ACE Surgicals</a>
+      <a class="ghostbtn" id="picChat" href="https://wa.me/2349077600522" target="_blank" rel="noopener noreferrer">Open WhatsApp chat</a>
     </div>
   </div>
 </div>
@@ -1164,7 +1185,7 @@ function iconFor(it){
   return CAT_ICON[it.c]||'plus';
 }
 function setItems(list){
-  items=list;items.forEach(i=>{i.ic=iconFor(i);i._s=(i.n+' '+i.d+' '+i.c+' '+i.id).toLowerCase()});
+  items=list;items.forEach(i=>{i.ic=iconFor(i);i._s=(i.n+' '+i.d+' '+i.c+' '+i.id).toLowerCase();i._w=[...new Set(i._s.split(/[^a-z0-9]+/).filter(w=>w.length>2))]});
   byId=new Map(items.map(i=>[i.id,i]));
   const seen=[...new Set(items.map(i=>i.c))];
   CATS=[...CAT_ORDER.filter(c=>seen.includes(c)),...seen.filter(c=>!CAT_ORDER.includes(c))];
@@ -1206,15 +1227,62 @@ function ctrl(it){
   return qn?`<div class="step"><button data-a="dec" data-id="${it.id}" aria-label="Fewer">\u2212</button><input type="number" min="0" inputmode="numeric" value="${qn}" data-id="${it.id}" id="qty-${it.id}" aria-label="Quantity of ${esc(it.n)}"><button data-a="inc" data-id="${it.id}" aria-label="More">+</button></div>`
            :`<button class="add" data-a="add" data-id="${it.id}">${ico('cart')} Add</button>`;
 }
-function card(it){
-  const src=photoSrc(it.photo);const pic=src?`<img src="${esc(src)}" alt="${esc(it.n)}" loading="lazy" decoding="async" data-fb="card">${ico(it.ic)}`:ico(it.ic);
-  return `<article class="card" data-id="${it.id}"><div class="pic${src?' hasimg':''}"${src?` data-zoom="${it.id}" role="button" tabindex="0" aria-label="View larger photo of ${esc(it.n)}"`:''}>${pic}<span class="sn">No. ${it.id}</span><span class="cat">${esc(it.c)}</span></div>
-  <div class="body"><h3 class="name">${esc(it.n)}</h3>${it.d?`<p class="desc">${esc(it.d)}</p>`:''}
+function card(it,ix){
+  const src=photoSrc(it.photo);const early=ix<4;
+  const pic=src?`<img src="${esc(src)}" alt="${esc(it.n)}" loading="${early?'eager':'lazy'}"${ix<2?' fetchpriority="high"':''} decoding="async" data-fb="card">${ico(it.ic)}`:ico(it.ic);
+  return `<article class="card" data-id="${it.id}"><div class="pic${src?' hasimg':''}"${src?` data-zoom="${it.id}" role="button" tabindex="0" aria-label="No. ${it.id} ${esc(it.c)}: view larger photo of ${esc(it.n)}"`:''}>${pic}<span class="sn">No. ${it.id}</span><span class="cat">${esc(it.c)}</span></div>
+  <div class="body"><h2 class="name">${esc(it.n)}</h2>${it.d?`<p class="desc">${esc(it.d)}</p>`:''}
   <div class="foot"><div class="price">${fmt(it.p)}<small>per unit</small></div><div class="ctl">${ctrl(it)}</div></div></div></article>`;
 }
+/* ---------- Search: everyday words, plurals and small typos ---------- */
+/* Phrases people type, mapped to the words used in the price list. */
+const PHRASES=[['blood pressure machine','bp'],['blood pressure','bp'],['bp machine','bp'],['bp apparatus','bp'],['sugar machine','glucometer'],['sugar level','glucometer'],
+  ['glucose meter','glucometer'],['oxygen machine','oxygen concentrator'],['weighing machine','scale'],['wheel chair','wheelchair'],['pulse ox','oximeter'],['x ray','xray'],['giving set','giving']];
+/* Each word also matches its alternatives. */
+const SYN={bp:['bp','sphygmomanometer'],sphygmomanometer:['sphygmomanometer','bp'],glucometer:['glucometer','glucose'],sugar:['glucometer','glucose'],
+  drip:['drip','giving','infusion','intravenous'],iv:['intravenous','iv '],branula:['cannula'],branular:['cannula'],venflon:['cannula'],
+  nebuliser:['nebuli'],nebulizer:['nebuli'],aspirator:['suction','aspirat'],scale:['scale','weighing'],weighing:['scale','weighing'],
+  oximeter:['oximeter'],temperature:['thermometer'],scan:['scan','ultrasound'],scanner:['scan','ultrasound'],xray:['x-ray','xray'],
+  sterilizer:['steril','autoclave'],steriliser:['steril','autoclave'],theater:['theatre'],hemoglobin:['haemoglobin','hemo'],hb:['haemoglobin','hemo'],
+  ecg:['ecg','electrocardio'],ekg:['ecg'],ambu:['ambu','resuscitat'],gloves:['glove']};
+const FILLER=new Set(['machine','machines','apparatus','device','equipment','for','the','and','of','with','a','an','set','unit','price','prices','cost','buy']);
+let searchNote='';
+function termAlts(t){
+  if(SYN[t])return SYN[t];
+  const a=[t];if(t.length>3&&t.endsWith('es'))a.push(t.slice(0,-2));if(t.length>3&&t.endsWith('s'))a.push(t.slice(0,-1));return a;
+}
+function near(a,b,max){ /* edit distance with swaps, stops early once it exceeds max */
+  if(Math.abs(a.length-b.length)>max)return false;
+  let p2=null,p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];let lo=i;
+    for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<lo)lo=v}
+    if(lo>max)return false;p2=p;p=c}
+  return p[b.length]<=max;
+}
+function fuzzyHit(i,t){const max=t.length>=7?2:1;if(t.length<4)return false;
+  return i._w.some(w=>near(t,w,max)||(w.length>t.length+max&&near(t,w.slice(0,t.length),max)))}
+function searchTerms(raw){
+  let s=' '+raw.toLowerCase().replace(/[^a-z0-9.\- ]+/g,' ').replace(/\s+/g,' ')+' ';
+  PHRASES.forEach(([a,b])=>{s=s.split(' '+a+' ').join(' '+b+' ')});
+  return s.trim().split(' ').filter(Boolean);
+}
+const hit=(i,t)=>termAlts(t).some(a=>i._s.includes(a));
 function filtered(all){
-  const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
-  let list=all===true?items.slice():items.filter(i=>(cat==='All'||i.c===cat)&&terms.every(t=>i._s.includes(t)));
+  searchNote='';
+  let list;
+  if(all===true)list=items.slice();
+  else{
+    const pool=items.filter(i=>cat==='All'||i.c===cat);
+    const terms=searchTerms(q);
+    list=pool.filter(i=>terms.every(t=>hit(i,t)));
+    if(!list.length&&terms.length){
+      const core=terms.filter(t=>!FILLER.has(t));
+      if(core.length&&core.length<terms.length)list=pool.filter(i=>core.every(t=>hit(i,t)));
+      if(!list.length&&core.length){list=pool.filter(i=>core.every(t=>hit(i,t)||fuzzyHit(i,t)));if(list.length)searchNote='close';}
+      if(!list.length&&core.length>1){list=pool.filter(i=>core.some(t=>hit(i,t)||fuzzyHit(i,t)));if(list.length)searchNote='some';}
+    }
+  }
   if(sort==='az')list.sort((a,b)=>a.n.localeCompare(b.n));
   else if(sort==='lo')list.sort((a,b)=>a.p-b.p);
   else if(sort==='hi')list.sort((a,b)=>b.p-a.p);
@@ -1230,7 +1298,7 @@ function buildGrid(){
 }
 function renderGrid(){
   const list=filtered();
-  document.getElementById('count').textContent=`${list.length} item${list.length===1?'':'s'}${cat!=='All'?' in '+cat:''}${q?` matching \u201c${q}\u201d`:''}`;
+  document.getElementById('count').textContent=`${list.length} item${list.length===1?'':'s'}${cat!=='All'?' in '+cat:''}${q?(searchNote==='close'?` close to \u201c${q}\u201d`:searchNote==='some'?` matching some of \u201c${q}\u201d`:` matching \u201c${q}\u201d`):''}`;
   const show=new Set(list.map(i=>i.id));
   cardEls.forEach((el,id)=>el.classList.toggle('off',!show.has(id)));
   if(sort!==gridOrder){const frag=document.createDocumentFragment();
@@ -1295,7 +1363,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModals(true);c
 function totals(){let n=0,t=0;cart.forEach((qty,id)=>{n+=qty;t+=qty*byId.get(id).p});return{n,t,lines:cart.size}}
 function renderCart(){
   const {n,t,lines}=totals();
-  document.getElementById('badge').textContent=n;
+  document.getElementById('badge').textContent=n;document.getElementById('openCart').setAttribute('aria-label',`Order: ${n} item${n===1?'':'s'}`);
   const fl=document.getElementById('float');fl.hidden=!n;
   document.getElementById('floatN').textContent=`${n} item${n===1?'':'s'}`;
   document.getElementById('floatT').textContent=fmt(t);
@@ -1398,6 +1466,10 @@ document.getElementById('copy').addEventListener('click',()=>{
 const qi=document.getElementById('q'),qc=document.getElementById('qclr');let tmr;
 qi.addEventListener('input',()=>{clearTimeout(tmr);qc.hidden=!qi.value;tmr=setTimeout(()=>{q=qi.value.trim();renderGrid()},120)});
 qc.onclick=()=>{qi.value='';q='';qc.hidden=true;renderGrid();qi.focus()};
+(()=>{const mq=matchMedia('(max-width:480px)');const set=()=>{qi.placeholder=mq.matches?'Search items':'Search bed, autoclave, forceps\u2026'};set();mq.addEventListener?.('change',set)})();
+(()=>{const chat=document.getElementById('chat');if(!matchMedia('(max-width:600px)').matches)chat.classList.remove('away');let y=scrollY,tk=false;
+  addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const ny=scrollY,atEnd=innerHeight+ny>=document.documentElement.scrollHeight-80;
+    if(atEnd||(ny>200&&ny<y-4))chat.classList.remove('away');else if(ny<=200||ny>y+4)chat.classList.add('away');y=ny;tk=false})},{passive:true})})();
 document.getElementById('sort').onchange=e=>{sort=e.target.value;renderGrid()};
 
 /* ---------- Order code: lets staff rebuild the true order from the price list ---------- */

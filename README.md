@@ -10,16 +10,21 @@ Customers browse 700+ medical, surgical and laboratory items with prices per uni
 |---|---|
 | `index.html` | The app. One self-contained file: open it in a browser or host it on any website. |
 | `photos/` | Product pictures, linked to item numbers in `source/photos.json`. |
+| `fonts/` | The two typefaces (Archivo, IBM Plex Sans), served from this site so the page doesn't wait on Google. SIL Open Font License, see the `OFL-*.txt` files. |
+| `manifest.webmanifest`, `icon-*.png` | Lets customers add the app to their phone's home screen. |
+| `docs/` | How-tos, e.g. locking down saved orders in Firestore. |
 | `source/` | Files used to rebuild `index.html` (template, built-in price list `catalog.json`, `photos.json`, logo, build scripts). |
 
 ## Features
 
-- Search by name, description or catalogue number; filter by category; sort by name or price
+- Search by name, description or catalogue number; filter by category; sort by name or price. Search understands everyday words ("bp machine", "sugar machine", "drip"), plurals and small typos ("oxgen"). Add more everyday words to `PHRASES` and `SYN` in `source/template.html`.
 - Cart with quantities, totals and customer details (name, phone, facility, delivery address, note)
 - **Send order on WhatsApp**: opens a chat with +234 907 760 0522 with the order already typed
 - **Send as a picture**: creates an order image to share through WhatsApp
 - **Chat with us** button for general enquiries
 - **Order code and "View official order" link** on every order, so staff can see the true order at official prices even if the WhatsApp text was edited
+- **Saved orders**: when a customer taps Send, Copy or Send as picture, the order (name, phone, address, note, items, estimated total, order code) is also saved to the Quote Desk (Firestore `orders`, status `new`). Customers are told this under the form. Customers can't read saved orders. Prices in a saved order are what the customer saw: always confirm against the price list. See `docs/firestore-orders-rule.md` to tighten what can be saved.
+- **Photo changes from the Quote Desk**: a photo set or removed for an item in the Quote Desk (Firestore `catalog_photos`) replaces the card photo here.
 - **Staff: check an order** (footer link, or add `#verify` to the address): paste a WhatsApp order to check it against the price list. It shows whether the message was edited after it was made. It can't prove who made it, so confirm large orders with the customer.
 
 ## Where the prices come from
@@ -42,7 +47,9 @@ Item numbers on the cards (No. 1001, No. 1002 ...) are the item codes in the pri
 
 ### Testing
 
-`node tests/smoke.js` (after `npm i playwright` and `npx playwright install chromium`) runs the main flow and checks each known problem: search, cart, WhatsApp message, the order checker, keyboard focus, price-feed failures and bad feed data. GitHub runs the same test, plus a check that `index.html` was rebuilt, after every push (see the **Actions** tab). A red cross on a commit means something broke.
+`node tests/smoke.js` (after `npm i playwright` and `npx playwright install chromium`) runs the main flow and checks each known problem: search (including typos and everyday words), cart, WhatsApp message, the order checker, keyboard focus, price-feed failures, bad feed data, saved orders, photo changes and the toast position. No real order is ever saved by the test. GitHub runs the same test, plus a check that `index.html` was rebuilt, after every push (see the **Actions** tab). A red cross on a commit means something broke.
+
+**Live site check:** every hour GitHub also checks the live site (`.github/workflows/uptime.yml`): the page loads, shows only +234 907 760 0522, and the live price list can be read. If it fails, GitHub emails the repository owner. GitHub pauses hourly checks after 60 days without changes to the repository; switch it back on under **Actions → Live site check**.
 
 ### Refresh the built-in copy (optional)
 
@@ -71,6 +78,7 @@ The app is live at **https://ace-surgicals-order-desk.netlify.app**, hosted on N
 
 - Netlify is linked to this repository: every push to `main` is published automatically within a minute or two. `netlify.toml` tells it there's no build step and adds security headers.
 - To undo a bad change, revert the commit on GitHub; Netlify publishes the fix.
+- `netlify.toml` also caches fonts for a year. If you ever replace a font file, give it a new name.
 - GitHub Pages should stay switched off (GitHub's rules don't allow sales sites there).
 - A custom address such as `order.acesurgicalsltd.com` can be added in Netlify under **Manage → Name and address**.
 

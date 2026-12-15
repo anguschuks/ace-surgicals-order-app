@@ -1,0 +1,45 @@
+name: Live site check
+# Every hour, checks that the live Order Desk is up, shows only the official WhatsApp number,
+# and that the live price list can be read. If anything fails, GitHub emails the repo owner
+# (and the run shows a red cross under the Actions tab).
+# Note: GitHub pauses scheduled checks if the repo has no activity for 60 days; re-enable under Actions.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://ace-surgicals-order-desk.netlify.app
+      FEED: https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/catalog/public
+    steps:
+      - name: Page loads and shows the right number
+        run: |
+          code=$(curl -sS -o page.html -w '%{http_code}' --retry 2 --max-time 30 "$SITE/")
+          echo "HTTP $code"; test "$code" = 200
+          grep -q 'ACE Surgicals Order Desk' page.html || { echo "::error::Page title missing"; exit 1; }
+          grep -q '2349077600522' page.html || { echo "::error::Official WhatsApp number missing"; exit 1; }
+          if grep -q '8064405790' page.html; then echo "::error::Old phone number is back on the page"; exit 1; fi
+      - name: Fonts, photos and install file are served
+        run: |
+          for p in fonts/plex-400.woff2 manifest.webmanifest photos/1002-bedpan.jpg; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$SITE/$p"); echo "$p -> $code"; test "$code" = 200
+          done
+      - name: Live price list can be read
+        run: |
+          code=$(curl -sS -o feed.json -w '%{http_code}' --retry 2 --max-time 30 "$FEED")
+          echo "HTTP $code"; test "$code" = 200
+          python3 - <<'PY'
+          import json, datetime
+          doc = json.load(open('feed.json'))
+          cat = json.loads(doc['fields']['json']['stringValue'])
+          n = len(cat.get('items', []))
+          upd = datetime.datetime.fromisoformat(cat['updated'].replace('Z', '+00:00'))
+          age = (datetime.datetime.now(datetime.timezone.utc) - upd).days
+          print(f"{n} items, updated {upd:%d/%m/%Y} ({age} days ago)")
+          assert n > 100, "Price list looks empty"
+          if age > 45:
+              print(f"::warning::The live price list was last updated {age} days ago")
+          PY
