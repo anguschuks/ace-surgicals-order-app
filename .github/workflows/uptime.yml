@@ -12,9 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      SITE: https://ace-surgicals-order-desk.netlify.app
+      SITE: https://order.acesurgicals.com
+      # While the move from Netlify is in progress: if order.acesurgicals.com can't be reached at all
+      # (DNS or certificate not ready), check the old Netlify copy instead and warn.
+      # Delete this line and the "Pick the address" step once the Netlify site is deleted.
+      OLD_SITE: https://ace-surgicals-order-desk.netlify.app
       FEED: https://firestore.googleapis.com/v1/projects/ace-quote-desk-ng/databases/(default)/documents/catalog/public
     steps:
+      - name: Pick the address
+        run: |
+          if ! curl -sS -o /dev/null --max-time 20 "$SITE/" ; then
+            echo "::warning::$SITE can't be reached yet; checking $OLD_SITE instead"
+            echo "SITE=$OLD_SITE" >> "$GITHUB_ENV"
+          fi
       - name: Page loads and shows the right number
         run: |
           code=$(curl -sS -o page.html -w '%{http_code}' --retry 2 --max-time 30 "$SITE/")

@@ -74,13 +74,20 @@ Near the top of the script in `index.html`:
 
 ## Hosting
 
-The app is live at **https://ace-surgicals-order-desk.netlify.app**, hosted on Netlify (project `ace-surgicals-order-desk`).
+The app lives at **https://order.acesurgicals.com**, on Firebase Hosting in the same Firebase project as the price list and orders (`ace-quote-desk-ng`, hosting site `ace-surgicals-order-desk`, also reachable at https://ace-surgicals-order-desk.web.app). Firebase's free Spark plan allows commercial sites, shows no badge, and allows about 360 MB of downloads a day; the page itself is about 300 KB.
 
-- Netlify is linked to this repository: every push to `main` is published automatically within a minute or two. `netlify.toml` tells it there's no build step and adds security headers.
-- To undo a bad change, revert the commit on GitHub; Netlify publishes the fix.
-- `netlify.toml` also caches fonts for a year. If you ever replace a font file, give it a new name.
-- GitHub Pages should stay switched off (GitHub's rules don't allow sales sites there).
-- A custom address such as `order.acesurgicalsltd.com` can be added in Netlify under **Manage → Name and address**.
+- Every push to `main` runs the checks in `.github/workflows/check.yml`; only if they pass is the app published to Firebase (the `deploy` job). A red cross means nothing was published.
+- `firebase.json` lists what is published (not `source/`, `tests/`, `docs/`) and sets the security headers and caching. Fonts are cached for a year: if you ever replace a font file, give it a new name.
+- To undo a bad change, revert the commit on GitHub; the fix is published automatically. Firebase console → Hosting → release history also has a one-click rollback.
+- GitHub Pages must stay switched off for this repository: GitHub's rules don't allow sites that are mainly for taking orders.
+- The old Netlify copy (https://ace-surgicals-order-desk.netlify.app) is kept for a few weeks after the move, then deleted. `netlify.toml` can be deleted with it.
+
+### One-time setup (done once by the account owner)
+
+1. **Create the hosting site.** Firebase console → project *ace-quote-desk-ng* → Hosting → *Get started* (skip the install steps) → *Add another site* → site ID `ace-surgicals-order-desk`.
+2. **Give GitHub permission to publish.** On the office PC, in a terminal inside a copy of this repository: `npx firebase-tools login`, then `npx firebase-tools init hosting:github` and answer: repository `anguschuks/ace-surgicals-order-app`; *no* to a build script; *no* to deploying on merge (the `check.yml` workflow already does it); *no* to overwriting `firebase.json`. This creates a publish-only service account and saves its key in GitHub as the secret `FIREBASE_SERVICE_ACCOUNT_ACE_QUOTE_DESK_NG`. Delete any new workflow file it adds under `.github/workflows/` other than `check.yml` and `uptime.yml`.
+3. **Publish.** GitHub → Actions → *Check app* → *Run workflow* (or push any change).
+4. **Domain.** Firebase console → Hosting → site `ace-surgicals-order-desk` → *Add custom domain* → `order.acesurgicals.com`. Copy the records it shows (usually a TXT record and an A record) into GoDaddy → acesurgicals.com → DNS, with name `order`. Firebase issues the HTTPS certificate itself, usually within an hour.
 
 ---
 

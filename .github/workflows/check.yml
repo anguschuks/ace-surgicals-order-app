@@ -1,9 +1,14 @@
 name: Check app
 # Runs on every push and pull request: rebuilds index.html from source/ and runs the smoke test.
 # A red cross on the commit means something is broken; fix it before customers notice.
+# If the checks pass on main, the app is published to Firebase Hosting (https://order.acesurgicals.com).
 on:
   push:
   pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -24,3 +29,29 @@ jobs:
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
           node tests/smoke.js
+
+  deploy:
+    # Only after the checks pass, and only for main (never for pull requests).
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://order.acesurgicals.com
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ACE_QUOTE_DESK_NG }}
+    steps:
+      - name: Firebase key not added yet
+        if: env.FIREBASE_SA == ''
+        run: |
+          echo "::warning::Not published to Firebase yet. Add the FIREBASE_SERVICE_ACCOUNT_ACE_QUOTE_DESK_NG secret (see README, Hosting)."
+      - uses: actions/checkout@v4
+        if: env.FIREBASE_SA != ''
+      - name: Publish to Firebase Hosting
+        if: env.FIREBASE_SA != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ACE_QUOTE_DESK_NG }}
+          projectId: ace-quote-desk-ng
+          channelId: live
