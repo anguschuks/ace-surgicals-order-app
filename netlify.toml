@@ -1,7 +1,13 @@
-# Static site: no build step, publish the repository root as-is.
+# Static site: redirect legacy Netlify URL to canonical Firebase Hosting custom domain.
 [build]
   publish = "."
   command = ""
+
+[[redirects]]
+  from = "/*"
+  to = "https://order.acesurgicals.com/:splat"
+  status = 301
+  force = true
 
 [[headers]]
   for = "/*"
