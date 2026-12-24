@@ -73,6 +73,11 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .search input:placeholder-shown{padding-right:10px}
 .search input:focus{border-color:var(--sky);outline:none;background:var(--surface)}
 .search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:32px;height:32px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:18px;display:grid;place-items:center}
+.hchat{flex:none;height:44px;border:1.5px solid var(--wa);border-radius:12px;color:var(--wa);background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:600;text-decoration:none}
+.hchat svg{font-size:22px;stroke:none;fill:currentColor}
+.hchat:hover{background:#EEF8F1}
+@media (max-width:1000px){.hchat span{display:none}.hchat{width:44px;padding:0;justify-content:center}}
+@media (max-width:600px){.hchat{display:none}}
 .cartbtn{flex:none;position:relative;height:44px;border:0;border-radius:12px;background:var(--navy);color:var(--surface);display:flex;align-items:center;gap:8px;padding:0 14px;cursor:pointer;font-weight:600}
 .cartbtn svg{font-size:20px}
 .badge{min-width:22px;height:22px;border-radius:11px;background:var(--sky-ink);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px;font-variant-numeric:tabular-nums}
@@ -106,7 +111,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
 .name{font-family:var(--f-display);font-stretch:92%;font-weight:700;font-size:16.5px;line-height:1.2;margin:0;color:var(--fg)}
 .desc{font-size:13.5px;color:var(--muted);margin:0}
-.foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.foot{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.foot>.add,.foot>.step{margin-left:auto}
 .price{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
 .price small{font-family:var(--f-body);font-weight:500;font-size:12.5px;color:var(--muted);display:block;letter-spacing:.02em}
 .add{height:40px;border:0;border-radius:10px;background:var(--sky-ink);color:#fff;font-weight:600;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:6px}
@@ -123,6 +129,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 /* Floating order bar (phones and desktop) */
 .chat{position:fixed;z-index:16;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 12px;border-radius:24px;background:var(--wa);color:var(--wa-ink);text-decoration:none;font-weight:600;box-shadow:var(--shadow)}
 .chat svg{font-size:26px;stroke:none;fill:currentColor}
+@media (min-width:601px){.chat{display:none}} /* wider screens: chat is in the top bar */
 @media (max-width:600px){.chat span{display:none}.chat{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;transition:transform .2s ease,opacity .2s}.chat.away{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}.chat.away:focus-visible{transform:none;opacity:1}}
 .introchat{display:none;align-items:center;gap:6px;min-height:44px;margin-top:4px;color:var(--wa);font-weight:600;text-decoration:none}
 .introchat svg{font-size:20px;stroke:none;fill:currentColor}
@@ -306,6 +313,7 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
         <input id="q" type="search" placeholder="Search bed, autoclave, forceps&#x2026;" autocomplete="off" aria-label="Search products">
         <button class="clr" id="qclr" aria-label="Clear search" hidden>&#xd7;</button>
       </div>
+      <a class="hchat" data-wa-chat href="https://wa.me/2349077600522?text=Hello%20ACE%20Surgicals%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><svg class="i"><use href="#i-wa"/></svg><span>Chat with us</span></a>
       <button class="cartbtn" id="openCart" aria-label="Order: 0 items"><svg class="i"><use href="#i-cart"/></svg><span class="lbl">Order</span><span class="badge" id="badge">0</span></button>
     </div>
     <nav class="rail" id="rail" aria-label="Categories"></nav>

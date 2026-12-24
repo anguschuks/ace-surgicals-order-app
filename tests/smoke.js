@@ -110,6 +110,14 @@ let fails=0;const ok=(cond,msg)=>{console.log((cond?'PASS ':'FAIL ')+msg);if(!co
   ok(await count('zzzzqqq')===0,'nonsense still shows "no items"');
   await p.close();
 
+  // 11. Desktop (1,200 px, 5 per row): a ₦1m+ item's price and stepper stay inside the card; chat sits in the top bar
+  p=await page(live());await p.setViewportSize({width:1200,height:800});await p.reload();await p.waitForTimeout(500);
+  const big=await p.evaluate(()=>{const c=[...document.querySelectorAll('.card')].find(k=>/[0-9],[0-9]{3},[0-9]{3}/.test(k.querySelector('.price')?.textContent||''));return c&&c.dataset.id});
+  await p.click(`.card[data-id="${big}"] .add`);await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.card')].every(c=>{const r=c.getBoundingClientRect();return [...c.querySelectorAll('.foot *')].every(e=>{const q=e.getBoundingClientRect();return !q.width||q.right<=r.right+0.5})})),'price, Add and stepper stay inside every card at 1,200 px');
+  ok(await p.evaluate(()=>getComputedStyle(document.getElementById('chat')).display==='none'&&getComputedStyle(document.querySelector('.hchat')).display!=='none'),'desktop chat button is in the top bar, not floating over cards');
+  await p.close();
+
   ok(errors.length===0,'no script errors'+(errors.length?': '+errors.join(' | '):''));
   await b.close();srv.close();
   console.log(fails?`\n${fails} check(s) failed`:'\nAll checks passed');process.exit(fails?1:0);
