@@ -118,6 +118,14 @@ let fails=0;const ok=(cond,msg)=>{console.log((cond?'PASS ':'FAIL ')+msg);if(!co
   ok(await p.evaluate(()=>getComputedStyle(document.getElementById('chat')).display==='none'&&getComputedStyle(document.querySelector('.hchat')).display!=='none'),'desktop chat button is in the top bar, not floating over cards');
   await p.close();
 
+  // 12. The live list's order wins: categories and "Catalogue order" follow the Quote Desk's row order
+  p=await page(live(c=>{c.updated='2099-01-01T00:00:00Z';c.items.reverse();const n=c.cats.length;const map=c.cats.map((_,i)=>n-1-i);c.cats.reverse();c.items.forEach(r=>{r[1]=map[r[1]]})}));
+  await p.reload();await p.waitForTimeout(800);
+  const ord=await p.evaluate(()=>[[...document.querySelectorAll('.chip')][1].dataset.c,[...document.querySelectorAll('.card:not(.off)')][0].dataset.id]);
+  const last=cat.items[cat.items.length-1];
+  ok(ord[0]===cat.cats[cat.cats.length-1]&&ord[1]===String(last[0]),'categories and items follow the live list order');
+  await p.close();
+
   ok(errors.length===0,'no script errors'+(errors.length?': '+errors.join(' | '):''));
   await b.close();srv.close();
   console.log(fails?`\n${fails} check(s) failed`:'\nAll checks passed');process.exit(fails?1:0);

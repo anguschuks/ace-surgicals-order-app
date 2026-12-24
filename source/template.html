@@ -516,7 +516,7 @@ function iconFor(it){
   return CAT_ICON[it.c]||'plus';
 }
 function setItems(list){
-  items=list;items.forEach(i=>{i.ic=iconFor(i);i._s=(i.n+' '+i.d+' '+i.c+' '+i.id).toLowerCase();i._w=[...new Set(i._s.split(/[^a-z0-9]+/).filter(w=>w.length>2))]});
+  items=list;items.forEach((i,ix)=>{i.o=ix;i.ic=iconFor(i);i._s=(i.n+' '+i.d+' '+i.c+' '+i.id).toLowerCase();i._w=[...new Set(i._s.split(/[^a-z0-9]+/).filter(w=>w.length>2))]});
   byId=new Map(items.map(i=>[i.id,i]));
   const seen=[...new Set(items.map(i=>i.c))];
   CATS=[...CAT_ORDER.filter(c=>seen.includes(c)),...seen.filter(c=>!CAT_ORDER.includes(c))];
@@ -617,7 +617,7 @@ function filtered(all){
   if(sort==='az')list.sort((a,b)=>a.n.localeCompare(b.n));
   else if(sort==='lo')list.sort((a,b)=>a.p-b.p);
   else if(sort==='hi')list.sort((a,b)=>b.p-a.p);
-  else list.sort((a,b)=>a.id-b.id);
+  else list.sort((a,b)=>a.o-b.o);
   return list;
 }
 /* All cards are built once per price list; search, category and sort only show, hide or reorder them. */
@@ -633,7 +633,7 @@ function renderGrid(){
   const show=new Set(list.map(i=>i.id));
   cardEls.forEach((el,id)=>el.classList.toggle('off',!show.has(id)));
   if(sort!==gridOrder){const frag=document.createDocumentFragment();
-    (sort==='sn'?items.slice().sort((a,b)=>a.id-b.id):filtered.call(null,true)).forEach(i=>{const el=cardEls.get(i.id);if(el)frag.appendChild(el)});
+    (sort==='sn'?items.slice().sort((a,b)=>a.o-b.o):filtered.call(null,true)).forEach(i=>{const el=cardEls.get(i.id);if(el)frag.appendChild(el)});
     frag.appendChild(emptyEl);grid.appendChild(frag);gridOrder=sort}
   emptyEl.hidden=!!list.length;
   if(!list.length)emptyEl.innerHTML=`<b>No items match “${esc(q)}”</b>Try a shorter word, check the spelling, or choose All categories. Can't find it? Ask us on WhatsApp at ${esc(WA_DISPLAY)}.`;
@@ -1027,7 +1027,7 @@ if(CATALOG_URL){
     if(!list.length)throw 0;
     if(j.updated&&j.updated===CATALOG0.updated&&list.length===items.length){document.getElementById('feedWarn').hidden=true;applyPhotoOverrides(j.photoOv);return}
     const before=new Map([...cart].map(([id])=>{const it=byId.get(id);return [id,it?{n:it.n+(it.d?' ('+it.d+')':''),p:it.p}:null]}));
-    j.cats.forEach(c=>{c=String(c);if(!CAT_ORDER.includes(c))CAT_ORDER.push(c)});
+    {const live=j.cats.map(String);CAT_ORDER.splice(0,CAT_ORDER.length,...live,...CAT_ORDER.filter(c=>!live.includes(c)))}
     setItems(list);
     /* Saved items that only exist in the live list come back, but only if the customer hasn't changed the order yet. */
     if(!cartTouched)savedCart.forEach(([id,qty])=>{const it=byId.get(id);if(it&&!it.oos&&qty>0&&!cart.has(id))cart.set(id,qty)});
